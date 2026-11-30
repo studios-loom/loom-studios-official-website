@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" width="800" height="520">
+  <defs>
+    <linearGradient id="bg1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#11131a"/>
+      <stop offset="100%" stop-color="#090a0e"/>
+    </linearGradient>
+    <linearGradient id="chartFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="520" rx="18" fill="url(#bg1)" stroke="#232634" stroke-width="2"/>
+  <!-- Window bar -->
+  <rect x="0" y="0" width="800" height="46" rx="18" fill="#171923"/>
+  <circle cx="28" cy="23" r="5" fill="#4b5563"/>
+  <circle cx="46" cy="23" r="5" fill="#4b5563"/>
+  <circle cx="64" cy="23" r="5" fill="#4b5563"/>
+  <rect x="96" y="15" width="180" height="16" rx="8" fill="#232736"/>
+  <!-- Sidebar -->
+  <rect x="20" y="66" width="160" height="430" rx="12" fill="#14161f" stroke="#222634"/>
+  <rect x="38" y="92" width="96" height="10" rx="5" fill="#ffffff" opacity="0.85"/>
+  <rect x="38" y="124" width="120" height="28" rx="6" fill="#222638"/>
+  <rect x="38" y="164" width="110" height="10" rx="5" fill="#4b5563"/>
+  <rect x="38" y="192" width="92" height="10" rx="5" fill="#4b5563"/>
+  <rect x="38" y="220" width="116" height="10" rx="5" fill="#4b5563"/>
+  <rect x="38" y="248" width="84" height="10" rx="5" fill="#4b5563"/>
+  <!-- Top KPI Cards -->
+  <rect x="200" y="66" width="180" height="98" rx="12" fill="#14161f" stroke="#222634"/>
+  <text x="220" y="98" fill="#8b92a8" font-family="monospace" font-size="12">UPTIME SLA</text>
+  <text x="220" y="138" fill="#ffffff" font-family="Times New Roman, serif" font-size="34" font-weight="bold">99.98%</text>
+
+  <rect x="398" y="66" width="180" height="98" rx="12" fill="#14161f" stroke="#222634"/>
+  <text x="418" y="98" fill="#8b92a8" font-family="monospace" font-size="12">AVG LATENCY</text>
+  <text x="418" y="138" fill="#ffffff" font-family="Times New Roman, serif" font-size="34" font-weight="bold">14 ms</text>
+
+  <rect x="596" y="66" width="184" height="98" rx="12" fill="#14161f" stroke="#222634"/>
+  <text x="616" y="98" fill="#8b92a8" font-family="monospace" font-size="12">NODES ACTIVE</text>
+  <text x="616" y="138" fill="#5eead4" font-family="Times New Roman, serif" font-size="34" font-weight="bold">1,284</text>
+
+  <!-- Main Telemetry Chart -->
+  <rect x="200" y="184" width="580" height="312" rx="12" fill="#14161f" stroke="#222634"/>
+  <text x="224" y="218" fill="#ffffff" font-family="sans-serif" font-size="16" font-weight="600">PulseOps — Distributed Cluster Throughput</text>
+  <line x1="224" y1="280" x2="756" y2="280" stroke="#222634" stroke-dasharray="4 4"/>
+  <line x1="224" y1="340" x2="756" y2="340" stroke="#222634" stroke-dasharray="4 4"/>
+  <line x1="224" y1="400" x2="756" y2="400" stroke="#222634" stroke-dasharray="4 4"/>
+  <path d="M 224 420 C 280 390, 320 310, 380 330 C 440 350, 480 260, 540 285 C 600 310, 650 235, 756 250 L 756 465 L 224 465 Z" fill="url(#chartFill)"/>
+  <path d="M 224 420 C 280 390, 320 310, 380 330 C 440 350, 480 260, 540 285 C 600 310, 650 235, 756 250" fill="none" stroke="#ffffff" stroke-width="3"/>
+  <circle cx="540" cy="285" r="6" fill="#5eead4"/>
+  <circle cx="756" cy="250" r="6" fill="#ffffff"/>
+</svg>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" width="800" height="520">
+  <defs>
+    <linearGradient id="bg3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#121412"/>
+      <stop offset="100%" stop-color="#070807"/>
+    </linearGradient>
+    <linearGradient id="cardGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f5f5f4"/>
+      <stop offset="100%" stop-color="#a8a29e"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="520" rx="18" fill="url(#bg3)" stroke="#262926" stroke-width="2"/>
+  <rect x="0" y="0" width="800" height="46" rx="18" fill="#181b18"/>
+  <circle cx="28" cy="23" r="5" fill="#4b5563"/>
+  <circle cx="46" cy="23" r="5" fill="#4b5563"/>
+  <circle cx="64" cy="23" r="5" fill="#4b5563"/>
+  <text x="96" y="28" fill="#d4d4d8" font-family="monospace" font-size="13">vaultpay-ledger // settlements</text>
+
+  <!-- Left mobile preview frame -->
+  <rect x="44" y="74" width="240" height="414" rx="28" fill="#0d0e0d" stroke="#333833" stroke-width="2"/>
+  <rect x="118" y="88" width="92" height="10" rx="5" fill="#272a27"/>
+  <rect x="64" y="122" width="200" height="114" rx="14" fill="url(#cardGold)"/>
+  <text x="82" y="154" fill="#18181b" font-family="monospace" font-size="11">SETTLEMENT BALANCE</text>
+  <text x="82" y="198" fill="#09090b" font-family="Times New Roman, serif" font-size="32" font-weight="bold">$4,820,910</text>
+  <rect x="64" y="256" width="200" height="48" rx="10" fill="#171917" stroke="#262a26"/>
+  <text x="80" y="285" fill="#ffffff" font-family="sans-serif" font-size="13">Instant Wire · 0.4s</text>
+  <rect x="64" y="316" width="200" height="48" rx="10" fill="#171917" stroke="#262a26"/>
+  <text x="80" y="345" fill="#ffffff" font-family="sans-serif" font-size="13">Multi-FX Routing</text>
+  <rect x="64" y="376" width="200" height="48" rx="10" fill="#171917" stroke="#262a26"/>
+  <text x="80" y="405" fill="#5eead4" font-family="sans-serif" font-size="13">Audit Proof Verified</text>
+
+  <!-- Right API & Ledger panel -->
+  <rect x="312" y="74" width="444" height="196" rx="14" fill="#131513" stroke="#262a26"/>
+  <text x="338" y="110" fill="#ffffff" font-family="Times New Roman, serif" font-size="24" font-weight="bold">VaultPay Core Ledger</text>
+  <text x="338" y="138" fill="#9ca3af" font-family="monospace" font-size="12">POST /v2/transfers/settle  —  200 OK (19ms)</text>
+  <rect x="338" y="160" width="392" height="84" rx="8" fill="#0b0c0b" stroke="#232623"/>
+  <text x="354" y="190" fill="#5eead4" font-family="monospace" font-size="12">{ &quot;id&quot;: &quot;tx_99482a&quot;, &quot;status&quot;: &quot;settled&quot;,</text>
+  <text x="354" y="212" fill="#d4d4d8" font-family="monospace" font-size="12">  &quot;currency&quot;: &quot;USD&quot;, &quot;finality&quot;: &quot;deterministic&quot; }</text>
+
+  <rect x="312" y="290" width="444" height="198" rx="14" fill="#131513" stroke="#262a26"/>
+  <text x="338" y="326" fill="#8b92a8" font-family="monospace" font-size="12">DAILY VOLUME CLEARED</text>
+  <text x="338" y="372" fill="#ffffff" font-family="Times New Roman, serif" font-size="44" font-weight="bold">$142.6M</text>
+  <rect x="338" y="404" width="392" height="14" rx="7" fill="#1f231f"/>
+  <rect x="338" y="404" width="318" height="14" rx="7" fill="#ffffff"/>
+  <text x="338" y="454" fill="#9ca3af" font-family="monospace" font-size="12">Zero reconciliation drift across 18 banking rails</text>
+</svg>
