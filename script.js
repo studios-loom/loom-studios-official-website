@@ -11,6 +11,8 @@
   const cometCtx = cometCanvas ? cometCanvas.getContext('2d') : null;
 
   const siteShell = document.getElementById('site-shell');
+  const clothCanvas = document.getElementById('cloth');
+  const clothCtx = clothCanvas ? clothCanvas.getContext('2d') : null;
   const brandDock = document.getElementById('brand-dock');
   const dockChars = Array.from(document.querySelectorAll('#brand-dock .dock-char'));
   const replayBtn = document.getElementById('replay-btn');
@@ -384,6 +386,10 @@
     dockingStarted = true;
     introStage.classList.add('is-docking');
     siteShell.classList.add('is-revealed');
+    if (clothCanvas) {
+      clothCanvas.classList.add('is-visible');
+      startClothReveal();
+    }
 
     // Measure exact target position & scale of each letter in top-left dock
     items.forEach((item, idx) => {
@@ -422,6 +428,10 @@
     document.body.classList.add('is-intro-locked');
     siteShell.classList.remove('is-revealed');
     brandDock.classList.remove('is-visible');
+    if (clothCanvas) {
+      clothCanvas.classList.remove('is-visible');
+      stopClothLoop();
+    }
 
     introStage.classList.remove('is-docking', 'is-done');
     startTime = performance.now();
@@ -477,11 +487,298 @@
   const easeInOutCubic = (x) =>
     x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 
+  // =========================================================
+  // INTERACTIVE WOVEN CLOTH CANVAS ("They push back")
+  // =========================================================
+  const THREAD_GAP = 34;
+  const SEG_STEP = 26;
+  let clothRafId = null;
+  let clothRevealStart = 0;
+  let clothNodes = [];
+  let clothCols = 0;
+  let clothRows = 0;
+  let clothLastNow = performance.now();
+  let postIntroBound = false;
+
+  const buildClothGrid = () => {
+    if (!clothCanvas || !clothCtx) return;
+    const cw = window.innerWidth;
+    const ch = window.innerHeight;
+    const cdpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    clothCanvas.width = Math.floor(cw * cdpr);
+    clothCanvas.height = Math.floor(ch * cdpr);
+    clothCtx.setTransform(cdpr, 0, 0, cdpr, 0, 0);
+
+    clothCols = Math.ceil(cw / THREAD_GAP) + 2;
+    clothRows = Math.ceil(ch / SEG_STEP) + 2;
+    clothNodes = [];
+
+    for (let c = 0; c < clothCols; c++) {
+      const baseX = c * THREAD_GAP - THREAD_GAP * 0.5;
+      const col = [];
+      for (let r = 0; r < clothRows; r++) {
+        col.push({
+          baseX,
+          y: r * SEG_STEP,
+          dx: 0,
+          vx: 0,
+        });
+      }
+      clothNodes.push(col);
+    }
+  };
+
+  buildClothGrid();
+  window.addEventListener('resize', () => {
+    buildClothGrid();
+    if (prefersReducedMotion && clothCanvas && clothCanvas.classList.contains('is-visible')) {
+      drawStaticCloth();
+    }
+  }, { passive: true });
+
+  function drawStaticCloth() {
+    if (!clothCtx || !clothNodes.length) return;
+    const cw = window.innerWidth;
+    const ch = window.innerHeight;
+    clothCtx.clearRect(0, 0, cw, ch);
+
+    clothCtx.lineWidth = 1;
+    clothCtx.strokeStyle = 'rgba(220, 222, 226, 0.12)';
+    for (let c = 0; c < clothCols; c++) {
+      const x = clothNodes[c][0].baseX;
+      clothCtx.beginPath();
+      clothCtx.moveTo(x, 0);
+      clothCtx.lineTo(x, ch);
+      clothCtx.stroke();
+    }
+
+    clothCtx.strokeStyle = 'rgba(220, 222, 226, 0.08)';
+    for (let r = 1; r < clothRows - 1; r++) {
+      const y = r * SEG_STEP;
+      for (let c = 0; c < clothCols - 1; c++) {
+        if ((r + c) % 2 !== 0) continue;
+        const x1 = clothNodes[c][r].baseX + 3;
+        const x2 = clothNodes[c + 1][r].baseX - 3;
+        clothCtx.beginPath();
+        clothCtx.moveTo(x1, y);
+        clothCtx.lineTo(x2, y);
+        clothCtx.stroke();
+      }
+    }
+  }
+
+  function renderClothFrame(now) {
+    if (!clothCtx || !clothNodes.length) return;
+    const dt = Math.min(0.032, (now - clothLastNow) / 1000);
+    clothLastNow = now;
+
+    const cw = window.innerWidth;
+    const ch = window.innerHeight;
+    clothCtx.clearRect(0, 0, cw, ch);
+
+    const pushRadius = 148;
+    const pushRadiusSq = pushRadius * pushRadius;
+    const px = pointer.x;
+    const py = pointer.y;
+    const weaveElapsed = Math.max(0, (now - clothRevealStart) / 1000);
+    const maxDiag = cw + ch;
+    const waveFront = Math.min(maxDiag * 1.25, weaveElapsed * maxDiag * 0.62);
+
+    // Spring physics on vertical warp threads
+    for (let c = 0; c < clothCols; c++) {
+      const col = clothNodes[c];
+      for (let r = 0; r < clothRows; r++) {
+        const node = col[r];
+        const currX = node.baseX + node.dx;
+        const rx = currX - px;
+        const ry = node.y - py;
+        const distSq = rx * rx + ry * ry;
+
+        let targetDx = 0;
+        if (distSq < pushRadiusSq && px > -1000) {
+          const dist = Math.sqrt(distSq) || 1;
+          const falloff = 1 - dist / pushRadius;
+          const dir = rx >= 0 ? 1 : -1;
+          const strength = falloff * falloff * 38;
+          targetDx = dir * strength + pointer.vx * falloff * 0.35;
+        }
+
+        const neighborAvg =
+          ((r > 0 ? col[r - 1].dx : 0) + (r < clothRows - 1 ? col[r + 1].dx : 0)) * 0.5;
+        const springForce = -72 * (node.dx - targetDx) + 28 * (neighborAvg - node.dx) - 9.5 * node.vx;
+        node.vx += springForce * dt;
+        node.dx += node.vx * dt;
+      }
+    }
+
+    // Draw vertical warp threads
+    clothCtx.lineWidth = 1;
+    clothCtx.strokeStyle = 'rgba(220, 222, 226, 0.13)';
+    for (let c = 0; c < clothCols; c++) {
+      const col = clothNodes[c];
+      clothCtx.beginPath();
+      for (let r = 0; r < clothRows; r++) {
+        const n = col[r];
+        const x = n.baseX + n.dx;
+        if (r === 0) {
+          clothCtx.moveTo(x, n.y);
+        } else {
+          const prev = col[r - 1];
+          const midY = (prev.y + n.y) * 0.5;
+          clothCtx.quadraticCurveTo(prev.baseX + prev.dx, prev.y, (prev.baseX + prev.dx + x) * 0.5, midY);
+        }
+      }
+      clothCtx.stroke();
+    }
+
+    // Draw horizontal plain-weave weft threads (progressively weaving in from top-left)
+    clothCtx.lineWidth = 1;
+    for (let r = 1; r < clothRows - 1; r++) {
+      const y = r * SEG_STEP;
+      for (let c = 0; c < clothCols - 1; c++) {
+        if ((r + c) % 2 !== 0) continue;
+        const leftNode = clothNodes[c][r];
+        const rightNode = clothNodes[c + 1][r];
+        const x1 = leftNode.baseX + leftNode.dx;
+        const x2 = rightNode.baseX + rightNode.dx;
+        const diag = x1 + y;
+        if (diag > waveFront) continue;
+
+        const fade = Math.min(1, (waveFront - diag) / 140);
+        const tensionGlow = Math.min(0.18, (Math.abs(leftNode.dx) + Math.abs(rightNode.dx)) * 0.004);
+        clothCtx.strokeStyle = `rgba(220, 222, 226, ${(0.095 * fade + tensionGlow).toFixed(3)})`;
+        clothCtx.beginPath();
+        clothCtx.moveTo(x1 + 3, y);
+        clothCtx.lineTo(x2 - 3, y);
+        clothCtx.stroke();
+      }
+    }
+
+    clothRafId = requestAnimationFrame(renderClothFrame);
+  }
+
+  function startClothReveal() {
+    if (prefersReducedMotion || !clothCanvas || !clothCtx) return;
+    stopClothLoop();
+    clothRevealStart = performance.now();
+    clothLastNow = clothRevealStart;
+    clothRafId = requestAnimationFrame(renderClothFrame);
+  }
+
+  function stopClothLoop() {
+    if (clothRafId) {
+      cancelAnimationFrame(clothRafId);
+      clothRafId = null;
+    }
+  }
+
+  function initPostIntroInteractions() {
+    if (postIntroBound) return;
+    postIntroBound = true;
+
+    // 1. Scroll-driven process timeline fill
+    const tl = document.getElementById('tl');
+    const fill = document.getElementById('fill');
+    const tlItems = tl ? Array.from(tl.querySelectorAll('li')) : [];
+
+    const updateTimeline = () => {
+      if (!tl || !fill || !tlItems.length) return;
+      const tlRect = tl.getBoundingClientRect();
+      const trackStart = tlRect.top + 8;
+      const trackEnd = tlRect.bottom - 16;
+      const trackLen = Math.max(1, trackEnd - trackStart);
+      const triggerY = window.innerHeight * 0.62;
+      const rawFill = Math.max(0, Math.min(trackLen, triggerY - trackStart));
+
+      fill.style.height = `${Math.round(rawFill)}px`;
+
+      tlItems.forEach((li, idx) => {
+        if (idx === 0) {
+          li.classList.add('on');
+          return;
+        }
+        const liTop = li.getBoundingClientRect().top;
+        if (liTop <= triggerY + 12) {
+          li.classList.add('on');
+        } else {
+          li.classList.remove('on');
+        }
+      });
+    };
+
+    window.addEventListener('scroll', updateTimeline, { passive: true });
+    window.addEventListener('resize', updateTimeline, { passive: true });
+    updateTimeline();
+
+    // 2. FAQ accordion
+    const faqTriggers = Array.from(document.querySelectorAll('.faq-trigger'));
+    faqTriggers.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const expanded = btn.getAttribute('aria-expanded') === 'true';
+        const panel = btn.nextElementSibling;
+        btn.setAttribute('aria-expanded', String(!expanded));
+        if (panel) {
+          panel.hidden = expanded;
+        }
+      });
+    });
+
+    // 3. Contact topic selector + copy email
+    const topicChips = Array.from(document.querySelectorAll('.topic-chip'));
+    const mailLink = document.getElementById('contact-mail');
+    const copyBtn = document.getElementById('copy-email-btn');
+    const copyStatus = document.getElementById('copy-status');
+    let statusTimer = null;
+
+    topicChips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        topicChips.forEach((c) => c.classList.remove('is-selected'));
+        chip.classList.add('is-selected');
+        if (mailLink) {
+          const topic = chip.getAttribute('data-topic') || 'New project';
+          mailLink.href = `mailto:connect.loomstudios@gmail.com?subject=${encodeURIComponent(
+            `${topic} with Loom Studios`
+          )}`;
+        }
+      });
+    });
+
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        const email = 'connect.loomstudios@gmail.com';
+        try {
+          await navigator.clipboard.writeText(email);
+        } catch {
+          const temp = document.createElement('input');
+          temp.value = email;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand('copy');
+          document.body.removeChild(temp);
+        }
+
+        if (copyStatus) {
+          copyStatus.textContent = 'Copied to clipboard';
+          clearTimeout(statusTimer);
+          statusTimer = setTimeout(() => {
+            copyStatus.textContent = '';
+          }, 2400);
+        }
+      });
+    }
+  }
+
   if (prefersReducedMotion) {
     document.body.classList.remove('is-intro-locked');
     introStage.classList.add('is-done');
     siteShell.classList.add('is-revealed');
     brandDock.classList.add('is-visible');
+    if (clothCanvas) {
+      clothCanvas.classList.add('is-visible');
+      drawStaticCloth();
+    }
+    initPostIntroInteractions();
     return;
   }
 
@@ -688,5 +985,6 @@
     rafId = requestAnimationFrame(tick);
   }
 
+  initPostIntroInteractions();
   resetAnimation();
 })();

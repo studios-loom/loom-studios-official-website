@@ -2,8 +2,18 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Loom Studios — Software Development Studio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Loom Studios — Websites and apps, built end to end</title>
+  <meta
+    name="description"
+    content="Loom Studios is a product development company. We design and build websites and mobile apps for our clients, then keep improving them after launch."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="is-intro-locked">
@@ -76,173 +86,365 @@
   </div>
 
   <!-- =========================================================
+       INTERACTIVE WOVEN CLOTH BACKGROUND (REVEALED AFTER INTRO)
+       ========================================================= -->
+  <canvas id="cloth" aria-hidden="true"></canvas>
+
+  <!-- =========================================================
        MAIN LANDING PAGE (REVEALED AFTER 2-SECOND PAUSE)
        ========================================================= -->
   <div class="site-shell" id="site-shell">
     <header class="site-header">
       <!-- Target dock in top-left corner where LOOM STUDIOS lands -->
-      <a href="#" class="brand-dock" id="brand-dock" aria-label="Loom Studios">
+      <a href="#top" class="brand-dock" id="brand-dock" aria-label="Loom Studios home">
         <span class="dock-char">L</span><span class="dock-char">O</span><span class="dock-char">O</span><span class="dock-char">M</span><span class="dock-space">&nbsp;</span><span class="dock-char">S</span><span class="dock-char">T</span><span class="dock-char">U</span><span class="dock-char">D</span><span class="dock-char">I</span><span class="dock-char">O</span><span class="dock-char">S</span>
       </a>
 
       <nav class="site-nav" aria-label="Primary navigation">
-        <a href="#about">About</a>
-        <a href="#projects">Projects</a>
-        <a href="#capabilities">Capabilities</a>
+        <a href="#services">Services</a>
+        <a href="#work">Work</a>
+        <a href="#process">Process</a>
+        <a href="#approach">Approach</a>
+        <a href="#faq">FAQ</a>
+        <a href="#contact">Contact</a>
         <button class="nav-replay" id="replay-btn" type="button">Replay intro</button>
       </nav>
     </header>
 
-    <main class="main-layout">
-      <!-- Split Hero: Software Dev Info (Left) + 3 Dummy Project Images (Right) -->
-      <section class="split-section" id="about">
-        <div class="left-column">
-          <div class="company-intro">
-            <span class="kicker">SOFTWARE DEVELOPMENT COMPANY</span>
-            <h1 class="headline">
-              We engineer custom software built to scale from day one.
-            </h1>
-            <p class="lead">
-              Loom Studios is an independent software development studio crafting resilient web platforms,
-              cloud-native infrastructure, and intelligent automation systems for ambitious startups and
-              modern enterprises.
-            </p>
-            <p class="body-copy">
-              Our multidisciplinary engineering teams weave clean architecture with pragmatic product delivery—turning
-              complex technical problems into reliable, maintainable production software shipped in tight weekly iterations.
-            </p>
-
-            <div class="cta-row">
-              <a href="#projects" class="btn-solid">Explore Projects</a>
-              <a href="#capabilities" class="btn-outline">Our Capabilities</a>
-            </div>
-          </div>
-
-          <!-- Filler info section below company intro -->
-          <div class="filler-block">
-            <h2 class="subhead">How We Build Software</h2>
-            <p class="body-copy">
-              Every engagement begins with domain modeling, clear API contracts, and automated CI/CD pipelines.
-              Whether launching a greenfield SaaS product or modernizing legacy monoliths, we prioritize
-              observable performance, zero-downtime deployments, and readable codebases your team can own.
-            </p>
-
-            <div class="stats-grid">
-              <div class="stat-item">
-                <span class="stat-num">48+</span>
-                <span class="stat-label">Production Releases</span>
-              </div>
-              <div class="stat-item">
-                <span class="stat-num">14 ms</span>
-                <span class="stat-label">Median Edge Latency</span>
-              </div>
-              <div class="stat-item">
-                <span class="stat-num">99.98%</span>
-                <span class="stat-label">Managed SLA Uptime</span>
-              </div>
-            </div>
-
-            <div class="stack-tags" aria-label="Core Technologies">
-              <span>TypeScript</span>
-              <span>Go</span>
-              <span>Python</span>
-              <span>React &amp; Next.js</span>
-              <span>PostgreSQL</span>
-              <span>Kubernetes</span>
-              <span>LLM Pipelines</span>
-            </div>
+    <main class="wrap" id="top">
+      <!-- HERO -->
+      <section class="hero" aria-label="Introduction">
+        <div class="hero-inner">
+          <span class="section-eyebrow">PRODUCT DEVELOPMENT STUDIO</span>
+          <h1>Ideas in.<br />Working products out.</h1>
+          <p class="lede">
+            Loom Studios is a product development company. We design and build websites and mobile apps for our
+            clients, then keep improving them after launch.
+          </p>
+          <div class="row">
+            <a class="btn" href="#contact">Start a project</a>
+            <a class="btn-ghost" href="#work">See selected work</a>
+            <span class="hint">Move through the threads. They push back.</span>
           </div>
         </div>
-
-        <!-- Right Column: Three Dummy Project Images -->
-        <aside class="right-column" id="projects" aria-label="Selected Software Projects">
-          <div class="projects-header">
-            <span class="kicker">SELECTED BUILDS</span>
-            <span class="projects-count">01 — 03</span>
-          </div>
-
-          <figure class="project-card">
-            <div class="project-img-wrap">
-              <img src="assets/project-1.svg" alt="PulseOps Cloud Telemetry Dashboard interface" />
-            </div>
-            <figcaption class="project-meta">
-              <div>
-                <h3>PulseOps Telemetry</h3>
-                <p>Real-time distributed cluster observability &amp; alerting platform.</p>
-              </div>
-              <span class="project-tag">Cloud / Go</span>
-            </figcaption>
-          </figure>
-
-          <figure class="project-card">
-            <div class="project-img-wrap">
-              <img src="assets/project-2.svg" alt="SynthFlow AI Workflow Orchestrator interface" />
-            </div>
-            <figcaption class="project-meta">
-              <div>
-                <h3>SynthFlow Orchestrator</h3>
-                <p>Visual node-based LLM routing and automated enterprise workflows.</p>
-              </div>
-              <span class="project-tag">AI / Python</span>
-            </figcaption>
-          </figure>
-
-          <figure class="project-card">
-            <div class="project-img-wrap">
-              <img src="assets/project-3.svg" alt="VaultPay Core API and Mobile Ledger interface" />
-            </div>
-            <figcaption class="project-meta">
-              <div>
-                <h3>VaultPay Core Ledger</h3>
-                <p>High-throughput multi-currency settlement API and mobile banking suite.</p>
-              </div>
-              <span class="project-tag">FinTech / API</span>
-            </figcaption>
-          </figure>
-        </aside>
       </section>
 
-      <!-- Additional Filler Section Below -->
-      <section class="filler-section" id="capabilities">
-        <div class="filler-section__header">
-          <span class="kicker">CORE PRACTICE AREAS</span>
-          <h2>End-to-end engineering, from first commit to global scale.</h2>
+      <!-- WHAT WE BUILD -->
+      <section class="band" id="services">
+        <div class="section-head">
+          <span class="section-eyebrow">01 · CAPABILITIES</span>
+          <h2>What we build</h2>
         </div>
 
-        <div class="pillars-grid">
-          <article class="pillar-card">
-            <span class="pillar-num">01</span>
-            <h3>Full-Stack Product Engineering</h3>
+        <ul class="svc">
+          <li tabindex="0">
+            <h3>Websites</h3>
+            <p>Custom marketing sites, web apps, and interactive brand experiences engineered for speed, clarity, and conversion.</p>
+          </li>
+          <li tabindex="0">
+            <h3>Mobile apps</h3>
+            <p>iOS and Android applications crafted for responsive daily use, offline resilience, and fast release cycles.</p>
+          </li>
+          <li tabindex="0">
+            <h3>Product design</h3>
+            <p>User flows, wireframes, design systems, and clickable prototypes tested before engineering begins.</p>
+          </li>
+          <li tabindex="0">
+            <h3>Backend</h3>
+            <p>Reliable APIs, databases, cloud infrastructure, and third-party integrations built to scale with your product.</p>
+          </li>
+          <li tabindex="0">
+            <h3>Ongoing support</h3>
+            <p>Post-launch monitoring, feature expansions, performance tuning, and continuous product improvements.</p>
+          </li>
+        </ul>
+      </section>
+
+      <!-- SELECTED WORK (NEW RELEVANT SECTION) -->
+      <section class="band" id="work">
+        <div class="section-head section-head--split">
+          <div>
+            <span class="section-eyebrow">02 · SELECTED WORK</span>
+            <h2>Recent client builds</h2>
+          </div>
+          <p class="section-note">
+            From real-time infrastructure dashboards to mobile financial tools, each build is scoped clearly and shipped in weekly milestones.
+          </p>
+        </div>
+
+        <div class="work-grid">
+          <article class="work-card">
+            <div class="work-thumb">
+              <img src="assets/Project-1.png" alt="PulseOps Cloud Telemetry Dashboard interface" loading="lazy" />
+            </div>
+            <div class="work-body">
+              <div class="work-meta">
+                <span class="work-type">Web Platform</span>
+                <span class="work-stack">Go · React · Telemetry</span>
+              </div>
+              <h3>PulseOps Telemetry</h3>
+              <p>
+                Distributed cluster observability and live alerting dashboard built to surface millisecond latency spikes across 1,200+ active nodes.
+              </p>
+              <div class="work-outcome">
+                <span>99.98% uptime</span>
+                <span>14 ms median latency</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="work-card">
+            <div class="work-thumb">
+              <img src="assets/project-2.png" alt="SynthFlow AI Workflow Orchestrator interface" loading="lazy" />
+            </div>
+            <div class="work-body">
+              <div class="work-meta">
+                <span class="work-type">Product &amp; AI Web App</span>
+                <span class="work-stack">TypeScript · Python</span>
+              </div>
+              <h3>SynthFlow Orchestrator</h3>
+              <p>
+                Visual node-based automation studio allowing operations teams to route prompts, inspect context stores, and deploy verified workflows.
+              </p>
+              <div class="work-outcome">
+                <span>42k+ runs/mo</span>
+                <span>112 ms p95 routing</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="work-card">
+            <div class="work-thumb">
+              <img src="assets/project-3.png" alt="VaultPay Core API and Mobile Ledger interface" loading="lazy" />
+            </div>
+            <div class="work-body">
+              <div class="work-meta">
+                <span class="work-type">Mobile App &amp; API</span>
+                <span class="work-stack">Mobile · FinTech Ledger</span>
+              </div>
+              <h3>VaultPay Core Ledger</h3>
+              <p>
+                Multi-currency settlement API and mobile treasury companion giving finance teams instant FX routing and deterministic audit proofs.
+              </p>
+              <div class="work-outcome">
+                <span>0.4s wire settle</span>
+                <span>18 banking rails</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- HOW A PROJECT RUNS -->
+      <section class="band" id="process">
+        <div class="section-head">
+          <span class="section-eyebrow">03 · PROCESS</span>
+          <h2>How a project runs</h2>
+        </div>
+
+        <ol class="tl" id="tl">
+          <span class="fill" id="fill" aria-hidden="true"></span>
+          <li class="on">
+            <span class="tl-step">01</span>
+            <h3>Discover</h3>
+            <p>We learn your users, goals and limits, then agree on what to build first.</p>
+          </li>
+          <li>
+            <span class="tl-step">02</span>
+            <h3>Design</h3>
+            <p>You review clickable screens and give feedback before development starts.</p>
+          </li>
+          <li>
+            <span class="tl-step">03</span>
+            <h3>Build</h3>
+            <p>We ship in short cycles and demo working software every week.</p>
+          </li>
+          <li>
+            <span class="tl-step">04</span>
+            <h3>Launch</h3>
+            <p>We release, see how people use it and plan the next improvements with you.</p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- WHAT EVERY BUILD INCLUDES (NEW RELEVANT SECTION) -->
+      <section class="band" id="standards">
+        <div class="section-head section-head--split">
+          <div>
+            <span class="section-eyebrow">04 · ENGINEERING STANDARDS</span>
+            <h2>What every build includes</h2>
+          </div>
+          <p class="section-note">
+            Clean craft beneath the surface—so your team can grow the product without fighting technical debt.
+          </p>
+        </div>
+
+        <div class="standards-grid">
+          <article class="standard-cell">
+            <span class="standard-num">01</span>
+            <h3>Readable, maintainable code</h3>
             <p>
-              Responsive web applications, design systems, and strongly-typed backend services engineered
-              for rapid iteration and long-term maintainability.
+              Typed interfaces, documented API contracts, and modular components structured so your future in-house engineers can pick them up immediately.
             </p>
           </article>
 
-          <article class="pillar-card">
-            <span class="pillar-num">02</span>
-            <h3>Distributed Cloud &amp; APIs</h3>
+          <article class="standard-cell">
+            <span class="standard-num">02</span>
+            <h3>Performance &amp; accessibility</h3>
             <p>
-              Fault-tolerant microservices, event-driven pipelines, and database architectures tuned for
-              predictable throughput under heavy load.
+              Responsive layouts, keyboard navigation, semantic markup, and fast first-paint budgets verified across desktop and mobile devices.
             </p>
           </article>
 
-          <article class="pillar-card">
-            <span class="pillar-num">03</span>
-            <h3>Applied AI &amp; Automation</h3>
+          <article class="standard-cell">
+            <span class="standard-num">03</span>
+            <h3>Weekly staging demos</h3>
             <p>
-              Production retrieval systems, evaluation harnesses, and custom internal tooling that connect
-              models cleanly to real business data.
+              No black-box months. You get live preview links and working builds every week to click through, test, and refine with us.
             </p>
           </article>
+
+          <article class="standard-cell">
+            <span class="standard-num">04</span>
+            <h3>Production infrastructure</h3>
+            <p>
+              Automated CI/CD, environment isolation, error telemetry, and zero-downtime deployment pipelines configured from the first release.
+            </p>
+          </article>
+        </div>
+
+        <div class="stack-strip" aria-label="Core technologies">
+          <span class="stack-label">Core stack</span>
+          <div class="stack-pills">
+            <span>TypeScript</span>
+            <span>React &amp; Next.js</span>
+            <span>React Native</span>
+            <span>Swift &amp; Kotlin</span>
+            <span>Go</span>
+            <span>Python</span>
+            <span>PostgreSQL</span>
+            <span>Cloud &amp; CI/CD</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- HOW WE WORK WITH YOU -->
+      <section class="band" id="approach">
+        <div class="section-head">
+          <span class="section-eyebrow">05 · PRINCIPLES</span>
+          <h2>How we work with you</h2>
+        </div>
+
+        <div class="pts">
+          <p>You talk to the people building your product. <span>No account managers in between.</span></p>
+          <p>Every project starts with a written scope, timeline and price.</p>
+          <p>You own the code, designs and accounts. <span>We hand them over at launch.</span></p>
+        </div>
+      </section>
+
+      <!-- COMMON QUESTIONS (NEW RELEVANT SECTION) -->
+      <section class="band" id="faq">
+        <div class="section-head">
+          <span class="section-eyebrow">06 · QUESTIONS</span>
+          <h2>Before we start</h2>
+        </div>
+
+        <div class="faq-list">
+          <div class="faq-item">
+            <button class="faq-trigger" type="button" aria-expanded="true">
+              <span>How long does a typical website or mobile app take?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </button>
+            <div class="faq-panel">
+              <p>
+                Focused brand websites and interactive product launches usually ship in 3 to 5 weeks. Full-featured web platforms and mobile apps typically take 8 to 14 weeks from discovery to public release, with weekly playable builds along the way.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-trigger" type="button" aria-expanded="false">
+              <span>How do scope and pricing work?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </button>
+            <div class="faq-panel" hidden>
+              <p>
+                After an initial call, we prepare a clear written proposal breaking down features, milestones, timeline, and fixed-scope pricing—or a dedicated monthly cadence for ongoing product teams.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-trigger" type="button" aria-expanded="false">
+              <span>Can you redesign or improve an existing product?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </button>
+            <div class="faq-panel" hidden>
+              <p>
+                Yes. We frequently step into live codebases to audit performance, refresh the product design, refactor fragile backend routes, and roll out new features without disrupting active users.
+              </p>
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button class="faq-trigger" type="button" aria-expanded="false">
+              <span>What happens after launch?</span>
+              <span class="faq-icon" aria-hidden="true"></span>
+            </button>
+            <div class="faq-panel" hidden>
+              <p>
+                You receive full ownership of repositories, designs, and cloud accounts at launch. From there, we can either hand off cleanly to your internal team or stay on for ongoing iterations and support.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTACT -->
+      <section class="band contact-band" id="contact">
+        <div class="section-head">
+          <span class="section-eyebrow">07 · START A PROJECT</span>
+          <h2>Have a product in mind?</h2>
+        </div>
+
+        <p class="lede contact-lede">
+          Tell us what you want to build and who it’s for. We’ll reply within two working days.
+        </p>
+
+        <div class="topic-picker" aria-label="Project focus">
+          <span class="topic-label">Project focus:</span>
+          <button type="button" class="topic-chip is-selected" data-topic="New website">Website</button>
+          <button type="button" class="topic-chip" data-topic="Mobile app">Mobile app</button>
+          <button type="button" class="topic-chip" data-topic="Product design">Product design</button>
+          <button type="button" class="topic-chip" data-topic="Full web & mobile build">End-to-end build</button>
+        </div>
+
+        <a
+          class="mail"
+          id="contact-mail"
+          href="mailto:connect.loomstudios@gmail.com?subject=New%20website%20project%20with%20Loom%20Studios"
+        >
+          connect.loomstudios@gmail.com
+        </a>
+
+        <div class="contact-actions">
+          <button type="button" class="copy-btn" id="copy-email-btn">
+            Copy email address
+          </button>
+          <span class="contact-status" id="copy-status" role="status" aria-live="polite"></span>
         </div>
       </section>
     </main>
 
     <footer class="site-footer">
-      <span class="footer-brand">LOOM STUDIOS</span>
-      <span class="footer-note">Software Development Studio · Dummy Portfolio Layout</span>
+      <div class="footer-left">
+        <span>© 2026 Loom Studios</span>
+        <span class="footer-dot" aria-hidden="true">·</span>
+        <span>Websites and apps for clients</span>
+      </div>
+      <div class="footer-right">
+        <a href="#top">Back to top</a>
+      </div>
     </footer>
   </div>
 
