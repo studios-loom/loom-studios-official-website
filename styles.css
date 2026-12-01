@@ -737,7 +737,7 @@ h2 {
   color: var(--ink);
 }
 
-/* Stretches the link across the entire card surface while keeping existing colors, hover states and accessibility intact */
+/* Full-card clickable link overlay */
 .work-card {
   position: relative;
   cursor: pointer;
