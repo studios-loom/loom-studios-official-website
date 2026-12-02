@@ -36,6 +36,10 @@
   padding: 0;
 }
 
+#nl-badge-frame {
+    display: none !important;
+}
+
 html {
   scroll-padding-top: 96px;
   scroll-behavior: smooth;
