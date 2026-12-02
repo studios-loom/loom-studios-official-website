@@ -163,14 +163,14 @@
     { passive: true }
   );
 
-  // Timeline constants (ms)
-  const BLACK_HOLD_MS = 120;
-  const BLINK_MS = 780;
-  const WEAVE_MS = 2700;
-  const EXIT_MS = 480;
-  const TYPE_CHAR_MS = 115;
-  const PAUSE_AFTER_ANIM_MS = 2000;
-  const DOCK_DURATION_MS = 950;
+  // Timeline constants (ms) - halved intro duration
+  const BLACK_HOLD_MS = 60;
+  const BLINK_MS = 390;
+  const WEAVE_MS = 1350;
+  const EXIT_MS = 240;
+  const TYPE_CHAR_MS = 58;
+  const PAUSE_AFTER_ANIM_MS = 1000;
+  const DOCK_DURATION_MS = 475;
 
   let startTime = performance.now();
   let anchoredLeft = false;
@@ -296,89 +296,9 @@
     osc.stop(now + 0.66);
   };
 
-  const cometTrail = [];
-  const cometSparks = [];
-
-  const spawnCometSparks = (x, y, angleRad, count) => {
-    for (let i = 0; i < count; i++) {
-      const backAngle = angleRad + Math.PI + (Math.random() - 0.5) * 0.9;
-      const speed = 25 + Math.random() * 95;
-      cometSparks.push({
-        x: x + (Math.random() - 0.5) * 8,
-        y: y + (Math.random() - 0.5) * 8,
-        vx: Math.cos(backAngle) * speed,
-        vy: Math.sin(backAngle) * speed + (Math.random() - 0.5) * 20,
-        life: 1,
-        decay: 1.3 + Math.random() * 1.4,
-        size: 1.0 + Math.random() * 2.4,
-      });
-    }
-  };
-
-  const renderCometCanvas = (dt, blinkPulse, blinkX, blinkY) => {
+  const renderCometCanvas = () => {
     if (!cometCtx) return;
     cometCtx.clearRect(0, 0, W, H);
-
-    if (blinkPulse > 0) {
-      const grad = cometCtx.createRadialGradient(blinkX, blinkY, 2, blinkX, blinkY, 72);
-      grad.addColorStop(0, `rgba(255, 255, 255, ${(blinkPulse * 0.65).toFixed(3)})`);
-      grad.addColorStop(0.4, `rgba(210, 225, 255, ${(blinkPulse * 0.22).toFixed(3)})`);
-      grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      cometCtx.fillStyle = grad;
-      cometCtx.beginPath();
-      cometCtx.arc(blinkX, blinkY, 72, 0, Math.PI * 2);
-      cometCtx.fill();
-    }
-
-    for (let i = cometTrail.length - 1; i >= 0; i--) {
-      cometTrail[i].life -= dt * 2.1;
-      if (cometTrail[i].life <= 0) {
-        cometTrail.splice(i, 1);
-      }
-    }
-
-    if (cometTrail.length > 1) {
-      for (let i = 1; i < cometTrail.length; i++) {
-        const prev = cometTrail[i - 1];
-        const curr = cometTrail[i];
-        const alpha = Math.max(0, curr.life);
-
-        cometCtx.beginPath();
-        cometCtx.moveTo(prev.x, prev.y);
-        cometCtx.lineTo(curr.x, curr.y);
-        cometCtx.strokeStyle = `rgba(255, 255, 255, ${(alpha * 0.55).toFixed(3)})`;
-        cometCtx.lineWidth = Math.max(1, alpha * 14);
-        cometCtx.lineCap = 'round';
-        cometCtx.stroke();
-
-        cometCtx.beginPath();
-        cometCtx.moveTo(prev.x, prev.y);
-        cometCtx.lineTo(curr.x, curr.y);
-        cometCtx.strokeStyle = `rgba(255, 255, 255, ${(alpha * 0.9).toFixed(3)})`;
-        cometCtx.lineWidth = Math.max(0.5, alpha * 4.5);
-        cometCtx.lineCap = 'round';
-        cometCtx.stroke();
-      }
-    }
-
-    for (let i = cometSparks.length - 1; i >= 0; i--) {
-      const s = cometSparks[i];
-      s.x += s.vx * dt;
-      s.y += s.vy * dt;
-      s.vx *= 0.96;
-      s.vy *= 0.96;
-      s.life -= s.decay * dt;
-
-      if (s.life <= 0) {
-        cometSparks.splice(i, 1);
-        continue;
-      }
-
-      cometCtx.beginPath();
-      cometCtx.arc(s.x, s.y, s.size * s.life, 0, Math.PI * 2);
-      cometCtx.fillStyle = `rgba(255, 255, 255, ${(s.life * 0.85).toFixed(3)})`;
-      cometCtx.fill();
-    }
   };
 
   // Glide LOOM STUDIOS from clothesline into the top-left #brand-dock
@@ -443,8 +363,7 @@
     introCompleted = false;
     stringSagOffset = 0;
     stringSagVel = 0;
-    cometTrail.length = 0;
-    cometSparks.length = 0;
+    renderCometCanvas();
 
     if (taglineWrap) taglineWrap.classList.remove('is-active');
     if (taglineEl) taglineEl.innerHTML = '';
@@ -797,7 +716,6 @@
     // PHASE 0: Brief matte black pause
     if (elapsed < BLACK_HOLD_MS) {
       needleGroup.style.opacity = '0';
-      renderCometCanvas(dt, 0, P0.x, P0.y);
       rafId = requestAnimationFrame(tick);
       return;
     }
@@ -806,20 +724,19 @@
     if (elapsed < BLACK_HOLD_MS + BLINK_MS) {
       const blinkElapsed = elapsed - BLACK_HOLD_MS;
       const blinkNorm = blinkElapsed / BLINK_MS;
-      const pulse = Math.pow(Math.abs(Math.sin(blinkNorm * Math.PI * 3)), 1.6);
+      const pulse = Math.pow(Math.abs(Math.sin(blinkNorm * Math.PI * 2)), 1.6);
 
       needleGroup.setAttribute(
         'transform',
         `translate(${P0.x.toFixed(1)}, ${P0.y.toFixed(1)}) rotate(${startAngleDeg.toFixed(2)})`
       );
-      needleGroup.style.opacity = (0.12 + pulse * 0.88).toFixed(2);
+      needleGroup.style.opacity = (0.15 + pulse * 0.85).toFixed(2);
 
-      renderCometCanvas(dt, pulse, P0.x, P0.y);
       rafId = requestAnimationFrame(tick);
       return;
     }
 
-    // PHASE 2: Parabolic needle flight + comet trail + hanging letters
+    // PHASE 2: Smooth parabolic needle flight + hanging letters (no comet tail, no jiggle)
     if (!anchoredLeft) {
       anchoredLeft = true;
       knotLeft.classList.add('is-visible');
@@ -830,16 +747,12 @@
     const rawProgress = Math.min(1, moveElapsed / WEAVE_MS);
     const p = easeInOutCubic(rawProgress);
 
-    const weaveFade = rawProgress < 1 ? Math.sin(rawProgress * Math.PI) : 0;
-    const weaveY = Math.sin(rawProgress * Math.PI * 16) * 8 * weaveFade;
-
     if (rawProgress >= 1 && !anchoredRight) {
       anchoredRight = true;
       knotRight.classList.add('is-visible');
-      stringSagVel = -22;
     }
 
-    const stringForce = -38 * stringSagOffset - 4.2 * stringSagVel;
+    const stringForce = -38 * stringSagOffset - 6.0 * stringSagVel;
     stringSagVel += stringForce * dt;
     stringSagOffset += stringSagVel * dt;
 
@@ -850,24 +763,13 @@
     const tan = bezierTangent(lineProgress, stringSagOffset);
     const tangentAngleRad = Math.atan2(tan.dy, tan.dx);
     const tangentAngleDeg = (tangentAngleRad * 180) / Math.PI;
-    const weavePitchDeg = Math.cos(rawProgress * Math.PI * 16) * 11 * weaveFade;
 
     if (rawProgress < 1) {
-      const nx = needlePos.x;
-      const ny = needlePos.y + weaveY;
-
       needleGroup.setAttribute(
         'transform',
-        `translate(${nx.toFixed(1)}, ${ny.toFixed(1)}) rotate(${(tangentAngleDeg + weavePitchDeg).toFixed(2)})`
+        `translate(${needlePos.x.toFixed(1)}, ${needlePos.y.toFixed(1)}) rotate(${tangentAngleDeg.toFixed(2)})`
       );
       needleGroup.style.opacity = '1';
-
-      const tailX = nx - Math.cos(tangentAngleRad) * 60;
-      const tailY = ny - Math.sin(tangentAngleRad) * 60;
-      cometTrail.push({ x: tailX, y: tailY, life: 1 });
-      if (cometTrail.length > 36) cometTrail.shift();
-
-      spawnCometSparks(tailX, tailY, tangentAngleRad, 2);
     } else {
       const exitElapsed = Math.min(1, (moveElapsed - WEAVE_MS) / EXIT_MS);
       const exitX = P2.x + exitElapsed * 170;
@@ -878,16 +780,7 @@
         `translate(${exitX.toFixed(1)}, ${exitY.toFixed(1)}) rotate(${tangentAngleDeg.toFixed(2)})`
       );
       needleGroup.style.opacity = `${Math.max(0, 1 - exitElapsed).toFixed(2)}`;
-
-      if (exitElapsed < 0.85) {
-        const tailX = exitX - Math.cos(tangentAngleRad) * 60;
-        const tailY = exitY - Math.sin(tangentAngleRad) * 60;
-        cometTrail.push({ x: tailX, y: tailY, life: 1 - exitElapsed });
-        spawnCometSparks(tailX, tailY, tangentAngleRad, 1);
-      }
     }
-
-    renderCometCanvas(dt, 0, P0.x, P0.y);
 
     // Update letters
     let unhungRank = 0;
@@ -895,10 +788,10 @@
     items.forEach((item, idx) => {
       if (!item.hung && p >= item.t) {
         item.hung = true;
-        item.angVel = 0.28;
-        item.angle = -0.2;
-        item.dropOffset = -16;
-        item.dropVel = 48;
+        item.angVel = 0;
+        item.angle = 0;
+        item.dropOffset = 0;
+        item.dropVel = 0;
       }
 
       if (!item.hung) {
@@ -906,19 +799,14 @@
         const carryT = Math.max(0.005, lineProgress - 0.032 - stackOffset);
         const carryPt = bezierPoint(carryT, stringSagOffset);
         const carryScale = Math.max(0.62, 0.8 - unhungRank * 0.015);
-        const carryTilt = -18 + Math.sin(now * 0.012 + idx) * 6;
 
         item.el.style.opacity = rawProgress < 0.03 ? `${(rawProgress / 0.03).toFixed(2)}` : '1';
         item.el.style.zIndex = `${20 - unhungRank}`;
-        item.el.style.transform = `translate3d(${carryPt.x.toFixed(1)}px, ${(carryPt.y + weaveY * 0.5).toFixed(1)}px, 0) rotate(${carryTilt.toFixed(1)}deg) scale(${carryScale.toFixed(3)})`;
+        item.el.style.transform = `translate3d(${carryPt.x.toFixed(1)}px, ${carryPt.y.toFixed(1)}px, 0) rotate(-12deg) scale(${carryScale.toFixed(3)})`;
 
         unhungRank += 1;
       } else {
         const pt = bezierPoint(item.t, stringSagOffset);
-
-        const wind =
-          Math.sin(now * 0.0016 + idx * 0.55) * 0.03 +
-          Math.cos(now * 0.0009 + idx * 0.9) * 0.014;
 
         const distX = pointer.x - pt.x;
         const distY = pointer.y - (pt.y + 55);
@@ -926,11 +814,11 @@
           item.angVel += pointer.vx * 0.00055;
         }
 
-        const angAcc = -18 * (item.angle - wind) - 2.6 * item.angVel;
+        const angAcc = -18 * item.angle - 3.6 * item.angVel;
         item.angVel += angAcc * dt;
         item.angle += item.angVel * dt;
 
-        const dropAcc = -85 * item.dropOffset - 8.5 * item.dropVel;
+        const dropAcc = -85 * item.dropOffset - 10 * item.dropVel;
         item.dropVel += dropAcc * dt;
         item.dropOffset += item.dropVel * dt;
 
