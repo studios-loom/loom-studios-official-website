@@ -8,17 +8,18 @@
     name="description"
     content="Loom Studios is a product development company. We design and build websites and mobile apps for our clients, then keep improving them after launch."
   />
+  <meta name="theme-color" content="#060608" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=20261206" />
+  <link rel="stylesheet" href="styles.css?v=20261207" />
 </head>
 <body class="is-intro-locked">
   <!-- =========================================================
-       INTRO OVERLAY: MATTE BLACK -> BLINKING NEEDLE -> COMET CLOTHESLINE -> 2S PAUSE -> DOCK
+       INTRO OVERLAY: MATTE BLACK -> BLINKING NEEDLE -> CLOTHESLINE -> PAUSE -> DOCK
        ========================================================= -->
   <div class="intro-stage" id="intro-stage" aria-hidden="true">
     <canvas id="comet-canvas" class="comet-canvas"></canvas>
@@ -26,9 +27,11 @@
     <svg class="clothesline-svg" id="clothesline-svg">
       <defs>
         <linearGradient id="threadGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#b8b8b8" />
-          <stop offset="50%" stop-color="#ffffff" />
-          <stop offset="100%" stop-color="#b8b8b8" />
+          <stop offset="0%" stop-color="#9ca3af" />
+          <stop offset="38%" stop-color="#ffffff" />
+          <stop offset="50%" stop-color="#F5C842" />
+          <stop offset="62%" stop-color="#ffffff" />
+          <stop offset="100%" stop-color="#9ca3af" />
         </linearGradient>
 
         <linearGradient id="needleBody" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -60,7 +63,7 @@
       <circle id="knot-right" class="anchor-knot" r="4.5" />
 
       <g id="needle-group" class="needle-group" filter="url(#needleGlow)">
-        <ellipse cx="14" cy="0" rx="88" ry="11" fill="rgba(255, 255, 255, 0.12)" />
+        <ellipse cx="14" cy="0" rx="88" ry="11" fill="rgba(245, 200, 66, 0.08)" />
         <path
           d="M -94 -4.8 L 36 -4.0 L 92 0 L 36 4.0 L -94 4.8 C -102 4.8 -104 -4.8 -94 -4.8 Z"
           fill="url(#needleBody)"
@@ -69,7 +72,7 @@
         />
         <line x1="-84" y1="-1.6" x2="78" y2="-0.4" stroke="#ffffff" stroke-width="1.4" opacity="0.95" />
         <ellipse cx="-78" cy="0" rx="10.5" ry="2.2" fill="#070707" stroke="#e2e8f0" stroke-width="0.9" />
-        <path d="M -104 2.8 Q -90 -4.5 -78 0" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+        <path d="M -104 2.8 Q -90 -4.5 -78 0" fill="none" stroke="#F5C842" stroke-width="2.2" stroke-linecap="round" />
       </g>
     </svg>
 
@@ -86,28 +89,61 @@
   </div>
 
   <!-- =========================================================
-       INTERACTIVE WOVEN CLOTH BACKGROUND (REVEALED AFTER INTRO)
+       AMBIENT LIGHTING & INTERACTIVE WOVEN CLOTH BACKGROUND
        ========================================================= -->
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="ambient-orb ambient-orb--top" id="ambient-orb-top"></div>
+    <div class="ambient-orb ambient-orb--mid" id="ambient-orb-mid"></div>
+    <div class="ambient-orb ambient-orb--low" id="ambient-orb-low"></div>
+    <div class="ambient-grain"></div>
+  </div>
   <canvas id="cloth" aria-hidden="true"></canvas>
 
   <!-- =========================================================
-       MAIN LANDING PAGE (REVEALED AFTER 2-SECOND PAUSE)
+       MAIN LANDING PAGE (REVEALED AFTER INTRO DOCKS)
        ========================================================= -->
   <div class="site-shell" id="site-shell">
-    <header class="site-header">
-      <!-- Target dock in top-left corner where LOOM STUDIOS lands -->
-      <a href="#top" class="brand-dock" id="brand-dock" aria-label="Loom Studios home">
-        <span class="dock-char">L</span><span class="dock-char">O</span><span class="dock-char">O</span><span class="dock-char">M</span><span class="dock-space">&nbsp;</span><span class="dock-char">S</span><span class="dock-char">T</span><span class="dock-char">U</span><span class="dock-char">D</span><span class="dock-char">I</span><span class="dock-char">O</span><span class="dock-char">S</span>
-      </a>
+    <header class="site-header" id="site-header">
+      <div class="site-header-inner">
+        <!-- Target dock in top-left corner where LOOM STUDIOS lands -->
+        <a href="#top" class="brand-dock" id="brand-dock" aria-label="Loom Studios home">
+          <span class="dock-char">L</span><span class="dock-char">O</span><span class="dock-char">O</span><span class="dock-char">M</span><span class="dock-space">&nbsp;</span><span class="dock-char">S</span><span class="dock-char">T</span><span class="dock-char">U</span><span class="dock-char">D</span><span class="dock-char">I</span><span class="dock-char">O</span><span class="dock-char">S</span><span class="brand-accent-dot" aria-hidden="true"></span>
+        </a>
 
-      <nav class="site-nav" aria-label="Primary navigation">
-        <a href="#services">Services</a>
-        <a href="#work">Work</a>
-        <a href="#process">Process</a>
-        <a href="#approach">Approach</a>
-        <a href="#faq">FAQ</a>
-        <a href="#contact">Contact</a>
-        <button class="nav-replay" id="replay-btn" type="button">Replay intro</button>
+        <nav class="site-nav" aria-label="Primary navigation">
+          <a href="#services" data-nav="services">Services</a>
+          <a href="#work" data-nav="work">Work</a>
+          <a href="#process" data-nav="process">Process</a>
+          <a href="#approach" data-nav="approach">Approach</a>
+          <a href="#faq" data-nav="faq">FAQ</a>
+          <a href="#contact" data-nav="contact">Contact</a>
+          <button class="nav-replay" id="replay-btn" type="button">Replay intro</button>
+        </nav>
+
+        <button
+          class="nav-toggle"
+          id="nav-toggle"
+          type="button"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="mobile-nav-drawer"
+        >
+          <span class="nav-toggle-line"></span>
+          <span class="nav-toggle-line"></span>
+        </button>
+      </div>
+
+      <div class="scroll-thread" id="scroll-thread" aria-hidden="true"></div>
+
+      <nav class="mobile-nav-drawer" id="mobile-nav-drawer" aria-label="Mobile navigation" hidden>
+        <a href="#services"><span>01</span> Services</a>
+        <a href="#work"><span>02</span> Work</a>
+        <a href="#process"><span>03</span> Process</a>
+        <a href="#standards"><span>04</span> Standards</a>
+        <a href="#approach"><span>05</span> Approach</a>
+        <a href="#faq"><span>06</span> FAQ</a>
+        <a href="#contact"><span>07</span> Contact</a>
+        <button class="mobile-replay-btn" id="mobile-replay-btn" type="button">Replay intro animation</button>
       </nav>
     </header>
 
@@ -115,55 +151,86 @@
       <!-- HERO -->
       <section class="hero" aria-label="Introduction">
         <div class="hero-inner">
-          <span class="section-eyebrow">SOFTWARE DEVELOPMENT STUDIO</span>
-          <h1>Ideas in.<br />Working products out.</h1>
+          <span class="section-eyebrow section-eyebrow--pill">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            SOFTWARE DEVELOPMENT STUDIO
+          </span>
+          <h1>Ideas in.<br /><span class="accent-text">Working products</span> out.</h1>
           <p class="lede">
             Loom Studios builds websites and mobile apps for businesses, turning ideas into software that grows with them.
           </p>
           <div class="row">
-            <a class="btn" href="#contact">Start a project</a>
+            <a class="btn" href="#contact">
+              Start a project
+              <svg class="btn-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
             <a class="btn-ghost" href="#work">See selected work</a>
-            <span class="hint">Move through the threads. They push back.</span>
+            <span class="hint">
+              <span class="hint-thread" aria-hidden="true"></span>
+              Move through the threads. They push back.
+            </span>
           </div>
+        </div>
+
+        <div class="hero-scroll-cue" aria-hidden="true">
+          <span class="hero-scroll-line"></span>
+          <span class="hero-scroll-label">Scroll to explore</span>
         </div>
       </section>
 
       <!-- WHAT WE BUILD -->
-      <section class="band" id="services">
+      <section class="band reveal-band" id="services">
         <div class="section-head">
-          <span class="section-eyebrow">01 · CAPABILITIES</span>
+          <span class="section-eyebrow"><span class="eyebrow-num">01</span> · CAPABILITIES</span>
           <h2>What we build</h2>
         </div>
 
         <ul class="svc">
-          <li tabindex="0">
-            <h3>Websites</h3>
+          <li tabindex="0" class="reveal-item" style="--stagger: 0">
+            <div class="svc-title-wrap">
+              <span class="svc-index" aria-hidden="true">01</span>
+              <h3>Websites</h3>
+            </div>
             <p>Custom marketing sites, web apps, and interactive brand experiences engineered for speed, clarity, and conversion.</p>
           </li>
-          <li tabindex="0">
-            <h3>Mobile apps</h3>
+          <li tabindex="0" class="reveal-item" style="--stagger: 1">
+            <div class="svc-title-wrap">
+              <span class="svc-index" aria-hidden="true">02</span>
+              <h3>Mobile apps</h3>
+            </div>
             <p>Android applications crafted for responsive daily use, offline resilience, and fast release cycles.</p>
           </li>
-          <li tabindex="0">
-            <h3>Backend</h3>
+          <li tabindex="0" class="reveal-item" style="--stagger: 2">
+            <div class="svc-title-wrap">
+              <span class="svc-index" aria-hidden="true">03</span>
+              <h3>Backend</h3>
+            </div>
             <p>Reliable APIs, databases, cloud infrastructure, and third-party integrations built to scale with your product.</p>
           </li>
-           <li tabindex="0">
-           <h3>Feature development</h3>
-           <p>Building, integrating, and improving specific features or modules within large-scale software and existing products.</p>
+          <li tabindex="0" class="reveal-item" style="--stagger: 3">
+            <div class="svc-title-wrap">
+              <span class="svc-index" aria-hidden="true">04</span>
+              <h3>Feature development</h3>
+            </div>
+            <p>Building, integrating, and improving specific features or modules within large-scale software and existing products.</p>
           </li>
-          <li tabindex="0">
-            <h3>Ongoing support</h3>
+          <li tabindex="0" class="reveal-item" style="--stagger: 4">
+            <div class="svc-title-wrap">
+              <span class="svc-index" aria-hidden="true">05</span>
+              <h3>Ongoing support</h3>
+            </div>
             <p>Post-launch monitoring, feature expansions, performance tuning, and continuous product improvements.</p>
           </li>
         </ul>
       </section>
 
-      <!-- SELECTED WORK (NEW RELEVANT SECTION) -->
-      <section class="band" id="work">
+      <!-- SELECTED WORK -->
+      <section class="band reveal-band" id="work">
         <div class="section-head section-head--split">
           <div>
-            <span class="section-eyebrow">02 · SELECTED WORK</span>
+            <span class="section-eyebrow"><span class="eyebrow-num">02</span> · SELECTED WORK</span>
             <h2>Recent client builds</h2>
           </div>
           <div class="work-controls" aria-label="Slide controls">
@@ -185,6 +252,7 @@
             <article class="work-card">
               <div class="work-thumb">
                 <img src="assets/Project-1.png" alt="Velnora Fashion Store website" />
+                <span class="work-overlay-pill" aria-hidden="true">Live preview ↗</span>
               </div>
               <div class="work-body">
                 <div class="work-meta">
@@ -205,6 +273,7 @@
             <article class="work-card">
               <div class="work-thumb">
                 <img src="assets/Project-2.png" alt="Roast &amp; Still Specialty Coffee website" />
+                <span class="work-overlay-pill" aria-hidden="true">Live preview ↗</span>
               </div>
               <div class="work-body">
                 <div class="work-meta">
@@ -225,6 +294,7 @@
             <article class="work-card">
               <div class="work-thumb">
                 <img src="assets/Project-3.png" alt="Aurelia Restaurant website" />
+                <span class="work-overlay-pill" aria-hidden="true">Live preview ↗</span>
               </div>
               <div class="work-body">
                 <div class="work-meta">
@@ -245,6 +315,7 @@
             <article class="work-card">
               <div class="work-thumb">
                 <img src="assets/Project-4.png" alt="Marigold Café and Kitchen website" />
+                <span class="work-overlay-pill" aria-hidden="true">Live preview ↗</span>
               </div>
               <div class="work-body">
                 <div class="work-meta">
@@ -265,6 +336,7 @@
             <article class="work-card">
               <div class="work-thumb">
                 <img src="assets/Project-5.png" alt="XYZ Events Planner website" />
+                <span class="work-overlay-pill" aria-hidden="true">Live preview ↗</span>
               </div>
               <div class="work-body">
                 <div class="work-meta">
@@ -285,6 +357,7 @@
             <article class="work-card">
               <div class="work-thumb">
                 <img src="assets/Project-6.png" alt="ÉLIXIR Haute Parfumerie Storefront" />
+                <span class="work-overlay-pill" aria-hidden="true">Live preview ↗</span>
               </div>
               <div class="work-body">
                 <div class="work-meta">
@@ -306,9 +379,9 @@
       </section>
 
       <!-- HOW A PROJECT RUNS -->
-      <section class="band" id="process">
+      <section class="band reveal-band" id="process">
         <div class="section-head">
-          <span class="section-eyebrow">03 · PROCESS</span>
+          <span class="section-eyebrow"><span class="eyebrow-num">03</span> · PROCESS</span>
           <h2>How a project runs</h2>
         </div>
 
@@ -337,11 +410,11 @@
         </ol>
       </section>
 
-      <!-- WHAT EVERY BUILD INCLUDES (NEW RELEVANT SECTION) -->
-      <section class="band" id="standards">
+      <!-- WHAT EVERY BUILD INCLUDES -->
+      <section class="band reveal-band" id="standards">
         <div class="section-head section-head--split">
           <div>
-            <span class="section-eyebrow">04 · ENGINEERING STANDARDS</span>
+            <span class="section-eyebrow"><span class="eyebrow-num">04</span> · ENGINEERING STANDARDS</span>
             <h2>What every build includes</h2>
           </div>
           <p class="section-note">
@@ -350,7 +423,7 @@
         </div>
 
         <div class="standards-grid">
-          <article class="standard-cell">
+          <article class="standard-cell reveal-item" style="--stagger: 0">
             <span class="standard-num">01</span>
             <h3>Readable, maintainable code</h3>
             <p>
@@ -358,7 +431,7 @@
             </p>
           </article>
 
-          <article class="standard-cell">
+          <article class="standard-cell reveal-item" style="--stagger: 1">
             <span class="standard-num">02</span>
             <h3>Performance &amp; accessibility</h3>
             <p>
@@ -366,7 +439,7 @@
             </p>
           </article>
 
-          <article class="standard-cell">
+          <article class="standard-cell reveal-item" style="--stagger: 2">
             <span class="standard-num">03</span>
             <h3>Weekly demo updates</h3>
             <p>
@@ -374,7 +447,7 @@
             </p>
           </article>
 
-          <article class="standard-cell">
+          <article class="standard-cell reveal-item" style="--stagger: 3">
             <span class="standard-num">04</span>
             <h3>Deployment Support</h3>
             <p>
@@ -383,8 +456,11 @@
           </article>
         </div>
 
-        <div class="stack-strip" aria-label="Core technologies">
-          <span class="stack-label">Core stack</span>
+        <div class="stack-strip reveal-item" style="--stagger: 4" aria-label="Core technologies">
+          <span class="stack-label">
+            <span class="stack-dot" aria-hidden="true"></span>
+            Core stack
+          </span>
           <div class="stack-pills">
             <span>TypeScript</span>
             <span>React &amp; Next.js</span>
@@ -399,28 +475,34 @@
       </section>
 
       <!-- HOW WE WORK WITH YOU -->
-      <section class="band" id="approach">
+      <section class="band reveal-band" id="approach">
         <div class="section-head">
-          <span class="section-eyebrow">05 · PRINCIPLES</span>
+          <span class="section-eyebrow"><span class="eyebrow-num">05</span> · PRINCIPLES</span>
           <h2>How we work with you</h2>
         </div>
 
         <div class="pts">
-          <p>You talk to the people building your product. <span>No account managers in between.</span></p>
-          <p>Every project starts with a written scope, timeline and price.</p>
-          <p>You own the code, designs and accounts. <span>We hand them over at launch.</span></p>
+          <p class="reveal-item" style="--stagger: 0">
+            You talk to the people building your product. <span>No account managers in between.</span>
+          </p>
+          <p class="reveal-item" style="--stagger: 1">
+            Every project starts with a <span class="accent-inline">written scope, timeline and price.</span>
+          </p>
+          <p class="reveal-item" style="--stagger: 2">
+            You own the code, designs and accounts. <span>We hand them over at launch.</span>
+          </p>
         </div>
       </section>
 
-      <!-- COMMON QUESTIONS (NEW RELEVANT SECTION) -->
-      <section class="band" id="faq">
+      <!-- COMMON QUESTIONS -->
+      <section class="band reveal-band" id="faq">
         <div class="section-head">
-          <span class="section-eyebrow">06 · QUESTIONS</span>
+          <span class="section-eyebrow"><span class="eyebrow-num">06</span> · QUESTIONS</span>
           <h2>Before we start</h2>
         </div>
 
         <div class="faq-list">
-          <div class="faq-item">
+          <div class="faq-item reveal-item" style="--stagger: 0">
             <button class="faq-trigger" type="button" aria-expanded="true">
               <span>How long does a typical website or mobile app take?</span>
               <span class="faq-icon" aria-hidden="true"></span>
@@ -432,7 +514,7 @@
             </div>
           </div>
 
-          <div class="faq-item">
+          <div class="faq-item reveal-item" style="--stagger: 1">
             <button class="faq-trigger" type="button" aria-expanded="false">
               <span>How do scope and pricing work?</span>
               <span class="faq-icon" aria-hidden="true"></span>
@@ -444,7 +526,7 @@
             </div>
           </div>
 
-          <div class="faq-item">
+          <div class="faq-item reveal-item" style="--stagger: 2">
             <button class="faq-trigger" type="button" aria-expanded="false">
               <span>Can you redesign or improve an existing product?</span>
               <span class="faq-icon" aria-hidden="true"></span>
@@ -456,7 +538,7 @@
             </div>
           </div>
 
-          <div class="faq-item">
+          <div class="faq-item reveal-item" style="--stagger: 3">
             <button class="faq-trigger" type="button" aria-expanded="false">
               <span>What happens after launch?</span>
               <span class="faq-icon" aria-hidden="true"></span>
@@ -471,54 +553,61 @@
       </section>
 
       <!-- CONTACT -->
-      <section class="band contact-band" id="contact">
-        <div class="section-head">
-          <span class="section-eyebrow">07 · START A PROJECT</span>
-          <h2>Have a product in mind?</h2>
-        </div>
+      <section class="band contact-band reveal-band" id="contact">
+        <div class="contact-card">
+          <div class="section-head">
+            <span class="section-eyebrow"><span class="eyebrow-num">07</span> · START A PROJECT</span>
+            <h2>Have a product <span class="accent-text">in mind?</span></h2>
+          </div>
 
-        <p class="lede contact-lede">
-          Tell us what you want to build and who it’s for. We’ll reply within two working days.
-        </p>
+          <p class="lede contact-lede">
+            Tell us what you want to build and who it’s for. We’ll reply within two working days.
+          </p>
 
-        <div class="topic-picker" aria-label="Project focus">
-          <span class="topic-label">Project focus:</span>
-          <button type="button" class="topic-chip is-selected" data-topic="New website">Website</button>
-          <button type="button" class="topic-chip" data-topic="Mobile app">Mobile app</button>
-          <button type="button" class="topic-chip" data-topic="Backend Solution">Backend Solution</button>
-          <button type="button" class="topic-chip" data-topic="Feature Development">Feature Development</button>
-          <button type="button" class="topic-chip" data-topic="Full web & mobile build">End-to-end build</button>
-        </div>
+          <div class="topic-picker" aria-label="Project focus">
+            <span class="topic-label">Project focus:</span>
+            <button type="button" class="topic-chip is-selected" data-topic="New website">Website</button>
+            <button type="button" class="topic-chip" data-topic="Mobile app">Mobile app</button>
+            <button type="button" class="topic-chip" data-topic="Backend Solution">Backend Solution</button>
+            <button type="button" class="topic-chip" data-topic="Feature Development">Feature Development</button>
+            <button type="button" class="topic-chip" data-topic="Full web & mobile build">End-to-end build</button>
+          </div>
 
-        <a
-          class="mail"
-          id="contact-mail"
-          href="mailto:connect.loomstudios@gmail.com?subject=New%20website%20project%20with%20Loom%20Studios"
-        >
-          connect.loomstudios@gmail.com
-        </a>
+          <a
+            class="mail"
+            id="contact-mail"
+            href="mailto:connect.loomstudios@gmail.com?subject=New%20website%20project%20with%20Loom%20Studios"
+          >
+            connect.loomstudios@gmail.com
+          </a>
 
-        <div class="contact-actions">
-          <button type="button" class="copy-btn" id="copy-email-btn">
-            Copy email address
-          </button>
-          <span class="contact-status" id="copy-status" role="status" aria-live="polite"></span>
+          <div class="contact-actions">
+            <button type="button" class="copy-btn" id="copy-email-btn">
+              Copy email address
+            </button>
+            <span class="contact-status" id="copy-status" role="status" aria-live="polite"></span>
+          </div>
         </div>
       </section>
     </main>
 
     <footer class="site-footer">
       <div class="footer-left">
+        <span class="footer-brand-dot" aria-hidden="true"></span>
         <span>© 2026 Loom Studios</span>
         <span class="footer-dot" aria-hidden="true">·</span>
         <span>Websites and apps for clients</span>
       </div>
       <div class="footer-right">
-        <a href="#top">Back to top</a>
+        <a href="#services">Services</a>
+        <a href="#work">Work</a>
+        <a href="#process">Process</a>
+        <a href="#contact">Contact</a>
+        <a href="#top" class="footer-top-link">Back to top ↑</a>
       </div>
     </footer>
   </div>
 
-  <script src="script.js?v=20261206"></script>
+  <script src="script.js?v=20261207"></script>
 </body>
 </html>

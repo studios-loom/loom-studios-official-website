@@ -1,5 +1,8 @@
 (() => {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!prefersReducedMotion) {
+    document.documentElement.classList.add('js-ready');
+  }
 
   const introStage = document.getElementById('intro-stage');
   const lettersLayer = document.getElementById('letters-layer');
@@ -11,11 +14,15 @@
   const cometCtx = cometCanvas ? cometCanvas.getContext('2d') : null;
 
   const siteShell = document.getElementById('site-shell');
+  const siteHeader = document.getElementById('site-header');
   const clothCanvas = document.getElementById('cloth');
   const clothCtx = clothCanvas ? clothCanvas.getContext('2d') : null;
   const brandDock = document.getElementById('brand-dock');
   const dockChars = Array.from(document.querySelectorAll('#brand-dock .dock-char'));
   const replayBtn = document.getElementById('replay-btn');
+  const mobileReplayBtn = document.getElementById('mobile-replay-btn');
+  const navToggle = document.getElementById('nav-toggle');
+  const mobileNavDrawer = document.getElementById('mobile-nav-drawer');
   const taglineWrap = document.getElementById('intro-tagline-wrap');
   const taglineEl = document.getElementById('intro-tagline');
   const soundHint = document.getElementById('sound-hint');
@@ -305,6 +312,7 @@
   const dockLettersToTopLeft = () => {
     dockingStarted = true;
     introStage.classList.add('is-docking');
+    document.body.classList.add('is-site-revealed');
     siteShell.classList.add('is-revealed');
     if (clothCanvas) {
       clothCanvas.classList.add('is-visible');
@@ -338,19 +346,27 @@
       brandDock.classList.add('is-visible');
       introStage.classList.add('is-done');
       document.body.classList.remove('is-intro-locked');
+      onSiteRevealed();
     }, DOCK_DURATION_MS);
   };
 
   let resetWorkMarquee = () => {};
+  let closeMobileNav = () => {};
+  let onSiteRevealed = () => {};
 
   const resetAnimation = () => {
     if (rafId) cancelAnimationFrame(rafId);
 
+    closeMobileNav();
     window.scrollTo(0, 0);
     resetWorkMarquee();
+    document.body.classList.remove('is-site-revealed');
     document.body.classList.add('is-intro-locked');
     siteShell.classList.remove('is-revealed');
     brandDock.classList.remove('is-visible');
+    if (siteHeader) siteHeader.classList.remove('is-scrolled');
+    document.documentElement.style.setProperty('--scroll-progress', '0');
+    document.documentElement.style.setProperty('--parallax-y', '0px');
     if (clothCanvas) {
       clothCanvas.classList.remove('is-visible');
       stopClothLoop();
@@ -393,6 +409,14 @@
 
   if (replayBtn) {
     replayBtn.addEventListener('click', () => {
+      unlockAudio();
+      resetAnimation();
+    });
+  }
+
+  if (mobileReplayBtn) {
+    mobileReplayBtn.addEventListener('click', () => {
+      closeMobileNav();
       unlockAudio();
       resetAnimation();
     });
@@ -536,12 +560,15 @@
 
     // Draw vertical warp threads
     clothCtx.lineWidth = 1;
-    clothCtx.strokeStyle = 'rgba(220, 222, 226, 0.13)';
+    clothCtx.strokeStyle = 'rgba(220, 222, 226, 0.11)';
     for (let c = 0; c < clothCols; c++) {
       const col = clothNodes[c];
+      let maxTension = 0;
       clothCtx.beginPath();
       for (let r = 0; r < clothRows; r++) {
         const n = col[r];
+        const absDx = Math.abs(n.dx);
+        if (absDx > maxTension) maxTension = absDx;
         const x = n.baseX + n.dx;
         if (r === 0) {
           clothCtx.moveTo(x, n.y);
@@ -552,6 +579,23 @@
         }
       }
       clothCtx.stroke();
+
+      // Subtle warm yellow sheen on warp segments deflected by the cursor
+      if (maxTension > 1.8) {
+        for (let r = 1; r < clothRows; r++) {
+          const n = col[r];
+          const prev = col[r - 1];
+          const localDisp = (Math.abs(n.dx) + Math.abs(prev.dx)) * 0.5;
+          if (localDisp < 1.5) continue;
+          const warmAlpha = Math.min(0.28, localDisp * 0.009);
+          clothCtx.strokeStyle = `rgba(245, 200, 66, ${warmAlpha.toFixed(3)})`;
+          clothCtx.beginPath();
+          clothCtx.moveTo(prev.baseX + prev.dx, prev.y);
+          clothCtx.lineTo(n.baseX + n.dx, n.y);
+          clothCtx.stroke();
+        }
+        clothCtx.strokeStyle = 'rgba(220, 222, 226, 0.11)';
+      }
     }
 
     // Draw horizontal plain-weave weft threads (progressively weaving in from top-left)
@@ -568,8 +612,13 @@
         if (diag > waveFront) continue;
 
         const fade = Math.min(1, (waveFront - diag) / 140);
-        const tensionGlow = Math.min(0.18, (Math.abs(leftNode.dx) + Math.abs(rightNode.dx)) * 0.004);
-        clothCtx.strokeStyle = `rgba(220, 222, 226, ${(0.095 * fade + tensionGlow).toFixed(3)})`;
+        const tension = Math.abs(leftNode.dx) + Math.abs(rightNode.dx);
+        if (tension > 2.2) {
+          const warmAlpha = Math.min(0.32, (0.095 + tension * 0.007) * fade);
+          clothCtx.strokeStyle = `rgba(245, 200, 66, ${warmAlpha.toFixed(3)})`;
+        } else {
+          clothCtx.strokeStyle = `rgba(220, 222, 226, ${(0.085 * fade).toFixed(3)})`;
+        }
         clothCtx.beginPath();
         clothCtx.moveTo(x1 + 3, y);
         clothCtx.lineTo(x2 - 3, y);
@@ -598,6 +647,135 @@
   function initPostIntroInteractions() {
     if (postIntroBound) return;
     postIntroBound = true;
+
+    // 0. Scroll-triggered section entrances, scroll-spy nav, glass header & subtle parallax
+    const revealBands = Array.from(document.querySelectorAll('.reveal-band'));
+    const navLinks = Array.from(document.querySelectorAll('.site-nav a[data-nav]'));
+    const mobileLinks = mobileNavDrawer ? Array.from(mobileNavDrawer.querySelectorAll('a')) : [];
+    const trackedSections = ['services', 'work', 'process', 'standards', 'approach', 'faq', 'contact']
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+
+    const setActiveNav = (activeId) => {
+      const normalized = activeId === 'standards' ? 'process' : activeId;
+      navLinks.forEach((link) => {
+        link.classList.toggle('is-active', link.getAttribute('data-nav') === normalized);
+      });
+      mobileLinks.forEach((link) => {
+        const hrefId = (link.getAttribute('href') || '').replace('#', '');
+        link.classList.toggle('is-active', hrefId === activeId);
+      });
+    };
+
+    const checkVisibleReveals = () => {
+      const vh = window.innerHeight || 900;
+      revealBands.forEach((band) => {
+        if (band.classList.contains('is-in')) return;
+        const rect = band.getBoundingClientRect();
+        if (rect.top <= vh * 0.9) {
+          band.classList.add('is-in');
+        }
+      });
+    };
+
+    if ('IntersectionObserver' in window && !prefersReducedMotion) {
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-in');
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.1, rootMargin: '0px 0px -32px 0px' }
+      );
+      revealBands.forEach((band) => revealObserver.observe(band));
+    } else {
+      revealBands.forEach((band) => band.classList.add('is-in'));
+    }
+
+    const updateScrollEffects = () => {
+      const sy = window.scrollY || window.pageYOffset || 0;
+      if (siteHeader) {
+        siteHeader.classList.toggle('is-scrolled', sy > 24);
+      }
+
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const progress = Math.max(0, Math.min(1, sy / maxScroll));
+      document.documentElement.style.setProperty('--scroll-progress', progress.toFixed(4));
+
+      if (!prefersReducedMotion) {
+        document.documentElement.style.setProperty('--parallax-y', `${Math.round(sy)}px`);
+      }
+
+      const probeY = window.innerHeight * 0.36;
+      let currentId = '';
+      for (const sec of trackedSections) {
+        const r = sec.getBoundingClientRect();
+        if (r.top <= probeY) {
+          currentId = sec.id;
+        }
+      }
+      if (sy + window.innerHeight >= document.documentElement.scrollHeight - 24) {
+        currentId = 'contact';
+      }
+      setActiveNav(currentId);
+      checkVisibleReveals();
+    };
+
+    let scrollTicking = false;
+    const onScroll = () => {
+      if (scrollTicking) return;
+      scrollTicking = true;
+      requestAnimationFrame(() => {
+        scrollTicking = false;
+        updateScrollEffects();
+      });
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    onSiteRevealed = () => {
+      updateScrollEffects();
+    };
+    updateScrollEffects();
+
+    // Mobile glass navigation drawer
+    closeMobileNav = () => {
+      if (!navToggle || !mobileNavDrawer) return;
+      navToggle.setAttribute('aria-expanded', 'false');
+      mobileNavDrawer.hidden = true;
+    };
+
+    if (navToggle && mobileNavDrawer) {
+      navToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = navToggle.getAttribute('aria-expanded') === 'true';
+        navToggle.setAttribute('aria-expanded', String(!isOpen));
+        mobileNavDrawer.hidden = isOpen;
+      });
+
+      mobileLinks.forEach((link) => {
+        link.addEventListener('click', () => {
+          closeMobileNav();
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (mobileNavDrawer.hidden) return;
+        if (siteHeader && !siteHeader.contains(e.target)) {
+          closeMobileNav();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !mobileNavDrawer.hidden) {
+          closeMobileNav();
+          navToggle.focus();
+        }
+      });
+    }
 
     // 1. Scroll-driven process timeline fill
     const tl = document.getElementById('tl');
