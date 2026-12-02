@@ -1566,6 +1566,19 @@ h2 {
   gap: clamp(22px, 3.6vw, 38px);
 }
 
+/* Default mobile styles: no animation */
+.my-animated-element {
+  opacity: 1;
+  transform: none;
+}
+
+/* Tablet and Desktop only */
+@media (min-width: 768px) {
+  .my-animated-element {
+    animation: slideUp 0.6s ease-out forwards;
+  }
+}
+
 .pts p {
   margin: 0;
   padding-left: clamp(18px, 2.5vw, 28px);
@@ -1729,9 +1742,16 @@ h2 {
   margin-bottom: 28px;
 }
 
+.button-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+}
+
 .topic-label {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 12px;
+  font-size: 18px;
   color: var(--subtle);
   margin-right: 4px;
 }
