@@ -341,10 +341,13 @@
     }, DOCK_DURATION_MS);
   };
 
+  let resetWorkMarquee = () => {};
+
   const resetAnimation = () => {
     if (rafId) cancelAnimationFrame(rafId);
 
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    window.scrollTo(0, 0);
+    resetWorkMarquee();
     document.body.classList.add('is-intro-locked');
     siteShell.classList.remove('is-revealed');
     brandDock.classList.remove('is-visible');
@@ -685,6 +688,149 @@
           }, 2400);
         }
       });
+    }
+
+    // 4. Recent client builds circular right-to-left marquee (only moves while on screen)
+    const workMarquee = document.getElementById('work-marquee');
+    const workTrack = document.getElementById('work-track');
+    const workPrevBtn = document.getElementById('work-prev');
+    const workNextBtn = document.getElementById('work-next');
+
+    const getCardStep = () => {
+      if (!workTrack) return 392;
+      const cards = workTrack.querySelectorAll('.work-card');
+      if (cards.length >= 2) {
+        const delta = cards[1].offsetLeft - cards[0].offsetLeft;
+        if (delta > 0) return delta;
+      }
+      return cards.length ? cards[0].offsetWidth + 22 : 392;
+    };
+
+    if (workMarquee && workTrack && !prefersReducedMotion) {
+      const SPEED_PX_PER_SEC = 42;
+      const initialOrder = Array.from(workTrack.children);
+      let offsetX = 0;
+      let nudgeRemaining = 0;
+      let cardStep = 0;
+      let isHovered = false;
+      let isFocused = false;
+      let lastMarqueeTs = 0;
+
+      const measureStep = () => {
+        const s = getCardStep();
+        if (s > 0) cardStep = s;
+      };
+
+      const isMarqueeOnScreen = () => {
+        const r = workMarquee.getBoundingClientRect();
+        return r.bottom > 0 && r.top < window.innerHeight;
+      };
+
+      const normalizeCircularOffset = () => {
+        if (cardStep <= 0) measureStep();
+        if (cardStep <= 0 || workTrack.children.length < 2) return;
+
+        while (offsetX >= cardStep) {
+          workTrack.appendChild(workTrack.firstElementChild);
+          offsetX -= cardStep;
+        }
+        while (offsetX < 0) {
+          workTrack.prepend(workTrack.lastElementChild);
+          offsetX += cardStep;
+        }
+      };
+
+      resetWorkMarquee = () => {
+        offsetX = 0;
+        nudgeRemaining = 0;
+        lastMarqueeTs = 0;
+        initialOrder.forEach((card) => workTrack.appendChild(card));
+        workTrack.style.transform = 'translate3d(0, 0, 0)';
+      };
+
+      workMarquee.addEventListener('mouseenter', () => {
+        isHovered = true;
+      });
+      workMarquee.addEventListener('mouseleave', () => {
+        isHovered = false;
+      });
+      workMarquee.addEventListener('focusin', () => {
+        isFocused = true;
+      });
+      workMarquee.addEventListener('focusout', () => {
+        isFocused = false;
+      });
+
+      if (workPrevBtn) {
+        workPrevBtn.addEventListener('click', () => {
+          measureStep();
+          nudgeRemaining -= cardStep;
+        });
+      }
+
+      if (workNextBtn) {
+        workNextBtn.addEventListener('click', () => {
+          measureStep();
+          nudgeRemaining += cardStep;
+        });
+      }
+
+      window.addEventListener('resize', measureStep, { passive: true });
+      measureStep();
+
+      const stepMarquee = (now) => {
+        if (!lastMarqueeTs) lastMarqueeTs = now;
+        const dt = Math.min(0.05, (now - lastMarqueeTs) / 1000);
+        lastMarqueeTs = now;
+
+        const introLocked = document.body.classList.contains('is-intro-locked');
+        if (!introLocked) {
+          if (cardStep <= 0) measureStep();
+          if (cardStep > 0) {
+            let changed = false;
+
+            if (Math.abs(nudgeRemaining) > 0.25) {
+              const step = nudgeRemaining * Math.min(1, dt * 12);
+              offsetX += step;
+              nudgeRemaining -= step;
+              changed = true;
+            } else if (nudgeRemaining !== 0) {
+              offsetX += nudgeRemaining;
+              nudgeRemaining = 0;
+              changed = true;
+            }
+
+            if (!isHovered && !isFocused && isMarqueeOnScreen()) {
+              offsetX += SPEED_PX_PER_SEC * dt;
+              changed = true;
+            }
+
+            if (changed) {
+              normalizeCircularOffset();
+              workTrack.style.transform = `translate3d(${-offsetX.toFixed(2)}px, 0, 0)`;
+            }
+          }
+        }
+
+        requestAnimationFrame(stepMarquee);
+      };
+
+      requestAnimationFrame(stepMarquee);
+    } else if (workTrack && prefersReducedMotion) {
+      if (workPrevBtn) {
+        workPrevBtn.addEventListener('click', () => {
+          if (workTrack.lastElementChild) {
+            workTrack.prepend(workTrack.lastElementChild);
+          }
+        });
+      }
+      if (workNextBtn) {
+        workNextBtn.addEventListener('click', () => {
+          if (workTrack.firstElementChild) {
+            workTrack.appendChild(workTrack.firstElementChild);
+          }
+        });
+      }
     }
   }
 
