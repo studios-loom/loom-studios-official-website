@@ -1,64 +1,58 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowUpRight, Check, ChevronDown, Copy } from 'lucide-react';
+import { ArrowUpRight, Check, Copy } from 'lucide-react';
 
 const TARGET_EMAIL = 'connect.loomstudios@gmail.com';
-const TARGET_WHATSAPP_RAW = '919336432570';
-const TARGET_WHATSAPP_DISPLAY = '+91 9336432570';
 
-const SCOPE_OPTIONS = [
-  { value: 'MVP Build', label: 'MVP Build (~4–6 weeks)' },
-  { value: 'Design + Frontend', label: 'Design + Frontend (~2–4 weeks)' },
-  { value: 'White-Label Partner', label: 'White-Label Partner' },
-  { value: 'Android App Development', label: 'Android App Development (~4–6 weeks)' },
-];
+const SCOPE_OPTIONS = ['Web', 'Mobile', 'Backend Integration'] as const;
 
 const MESSAGE_STARTERS = [
   {
-    id: 'new-mvp',
-    label: 'New MVP',
-    text: "Hi Rayyan, I'm looking to build a web MVP for [idea/product]. Target launch is around [timeline]. Would love to discuss scope and next steps.",
+    id: 'web',
+    label: 'Web',
+    text: "Hi Loom Studios, I'm looking to build a custom website. Here's a quick idea of what I need: [details].",
   },
   {
-    id: 'android-app',
-    label: 'Android App',
-    text: "Hi Rayyan, we need a custom Android app with [core features/purpose]. Let's talk about timeline and how Loom Studios can help.",
+    id: 'mobile',
+    label: 'Mobile',
+    text: "Hi Loom Studios, we need a mobile app with [core features/purpose]. Let's discuss scope and next steps.",
   },
   {
-    id: 'redesign-frontend',
-    label: 'Redesign / Frontend',
-    text: "Hi Rayyan, I have an existing site/design and need a clean, fast frontend rebuild. Here's the current link: [link].",
+    id: 'backend-integration',
+    label: 'Backend Integration',
+    text: "Hi Loom Studios, I need backend/API integration for [project/app]. Let's talk about what needs to be connected.",
   },
   {
-    id: 'white-label-partner',
-    label: 'White-Label Partner',
-    text: "Hi Rayyan, I run a design/marketing team and we're looking for a reliable dev partner for upcoming client builds.",
+    id: 'full-combo',
+    label: 'Full Combo',
+    text: "Hi Loom Studios, we're looking for Web, Mobile, and Backend Integration for [product/idea]. Would love to connect.",
   },
 ];
 
 interface FormValues {
   name: string;
   email: string;
-  scope: string;
+  scopes: string[];
   message: string;
 }
 
 interface FormErrors {
   name?: string;
   email?: string;
+  scopes?: string;
   message?: string;
 }
 
 const INITIAL_VALUES: FormValues = {
   name: '',
   email: '',
-  scope: 'MVP Build',
+  scopes: ['Web'],
   message: '',
 };
 
 interface InquiryFooterProps {
-  selectedScope?: string;
-  onScopeChange?: (scope: string) => void;
+  selectedScopes?: string[];
+  onScopesChange?: (scopes: string[]) => void;
 }
 
 function formatInquirySummary(data: FormValues): {
@@ -68,12 +62,12 @@ function formatInquirySummary(data: FormValues): {
   const name = data.name.trim();
   const email = data.email.trim();
   const message = data.message.trim();
-  const subject = `Loom Studios Inquiry: ${data.scope} - ${name}`;
+  const scopeList = data.scopes.join(', ');
+  const subject = `Loom Studios Inquiry: ${scopeList} - ${name}`;
   const body = [
     `Name: ${name}`,
     `Email: ${email}`,
-    `Scope: ${data.scope}`,
-    `Source: studios-loom`,
+    `Scope: ${scopeList}`,
     '',
     'Brief Message:',
     message,
@@ -83,25 +77,26 @@ function formatInquirySummary(data: FormValues): {
 }
 
 export function InquiryFooter({
-  selectedScope,
-  onScopeChange,
+  selectedScopes,
+  onScopesChange,
 }: InquiryFooterProps = {}) {
   const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
   const [errors, setErrors] = useState<FormErrors>({});
-  const [preparedChannel, setPreparedChannel] = useState<'email' | 'whatsapp' | null>(null);
-  const [copiedKey, setCopiedKey] = useState<'summary' | 'email' | 'whatsapp' | null>(null);
+  const [preparedEmail, setPreparedEmail] = useState(false);
+  const [copiedKey, setCopiedKey] = useState<'summary' | 'email' | null>(null);
   const [activeStarterId, setActiveStarterId] = useState<string | null>(null);
-  const [scopeOpen, setScopeOpen] = useState(false);
-  const scopeContainerRef = useRef<HTMLDivElement | null>(null);
   const messageRef = useRef<HTMLTextAreaElement | null>(null);
   const copyTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (selectedScope && SCOPE_OPTIONS.some((opt) => opt.value === selectedScope)) {
-      setValues((v) => ({ ...v, scope: selectedScope }));
-      setPreparedChannel(null);
+    if (selectedScopes) {
+      setValues((v) => ({ ...v, scopes: selectedScopes }));
+      setPreparedEmail(false);
+      if (selectedScopes.length > 0) {
+        setErrors((err) => ({ ...err, scopes: undefined }));
+      }
     }
-  }, [selectedScope]);
+  }, [selectedScopes]);
 
   useEffect(() => {
     return () => {
@@ -111,33 +106,7 @@ export function InquiryFooter({
     };
   }, []);
 
-  useEffect(() => {
-    const handlePointerDown = (e: MouseEvent) => {
-      if (
-        scopeContainerRef.current &&
-        !scopeContainerRef.current.contains(e.target as Node)
-      ) {
-        setScopeOpen(false);
-      }
-    };
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setScopeOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, []);
-
-  const selectedScopeLabel =
-    SCOPE_OPTIONS.find((opt) => opt.value === values.scope)?.label ??
-    SCOPE_OPTIONS[0].label;
-
-  const copyText = async (text: string, key: 'summary' | 'email' | 'whatsapp') => {
+  const copyText = async (text: string, key: 'summary' | 'email') => {
     try {
       await navigator.clipboard.writeText(text);
     } catch {
@@ -160,6 +129,23 @@ export function InquiryFooter({
     }, 2000);
   };
 
+  const toggleScope = (scope: string) => {
+    const exists = values.scopes.includes(scope);
+    const nextScopes = exists
+      ? values.scopes.filter((s) => s !== scope)
+      : [...values.scopes, scope];
+
+    // Keep deterministic display order matching SCOPE_OPTIONS
+    const ordered = SCOPE_OPTIONS.filter((opt) => nextScopes.includes(opt));
+
+    setValues((v) => ({ ...v, scopes: ordered }));
+    onScopesChange?.(ordered);
+    if (ordered.length > 0 && errors.scopes) {
+      setErrors((err) => ({ ...err, scopes: undefined }));
+    }
+    if (preparedEmail) setPreparedEmail(false);
+  };
+
   const validate = (data: FormValues): FormErrors => {
     const next: FormErrors = {};
     if (!data.name.trim()) {
@@ -170,35 +156,29 @@ export function InquiryFooter({
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim())) {
       next.email = 'That email address does not look valid.';
     }
+    if (data.scopes.length === 0) {
+      next.scopes = 'Please select at least one scope option.';
+    }
     if (data.message.trim().length < 12) {
       next.message = 'Share at least a short sentence about what you want to build.';
     }
     return next;
   };
 
-  const handleChannelSend = (channel: 'email' | 'whatsapp') => {
+  const handleSendEmail = () => {
     const validationErrors = validate(values);
     setErrors(validationErrors);
     if (Object.keys(validationErrors).length > 0) {
-      setPreparedChannel(null);
+      setPreparedEmail(false);
       return;
     }
 
     const { subject, body } = formatInquirySummary(values);
-
-    if (channel === 'email') {
-      const mailtoUrl = `mailto:${TARGET_EMAIL}?subject=${encodeURIComponent(
-        subject
-      )}&body=${encodeURIComponent(body)}`;
-      window.location.href = mailtoUrl;
-    } else {
-      const whatsappUrl = `https://wa.me/${TARGET_WHATSAPP_RAW}?text=${encodeURIComponent(
-        `${subject}\n\n${body}`
-      )}`;
-      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
-    }
-
-    setPreparedChannel(channel);
+    const mailtoUrl = `mailto:${TARGET_EMAIL}?subject=${encodeURIComponent(
+      subject
+    )}&body=${encodeURIComponent(body)}`;
+    window.location.href = mailtoUrl;
+    setPreparedEmail(true);
   };
 
   const handleCopySummary = () => {
@@ -221,8 +201,8 @@ export function InquiryFooter({
     if (errors.message) {
       setErrors((err) => ({ ...err, message: undefined }));
     }
-    if (preparedChannel) {
-      setPreparedChannel(null);
+    if (preparedEmail) {
+      setPreparedEmail(false);
     }
 
     requestAnimationFrame(() => {
@@ -240,8 +220,8 @@ export function InquiryFooter({
     if (errors.message) {
       setErrors((err) => ({ ...err, message: undefined }));
     }
-    if (preparedChannel) {
-      setPreparedChannel(null);
+    if (preparedEmail) {
+      setPreparedEmail(false);
     }
     requestAnimationFrame(() => {
       messageRef.current?.focus();
@@ -269,40 +249,11 @@ export function InquiryFooter({
                 Have a build in mind?
               </h2>
               <p className="mt-5 max-w-[420px] text-[1rem] sm:text-[1.0625rem] leading-[1.6] text-cream/90">
-                Direct reply from Rayyan within one business day. No sales handoffs.
+                Direct reply from Loom Studios within one business day. No sales handoffs.
               </p>
             </div>
 
             <div className="mt-8 lg:mt-12 border-t border-stone/60 pt-5 space-y-3 font-mono text-[12px] text-cream/90">
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-stone uppercase tracking-[0.06em] shrink-0">
-                  WhatsApp
-                </span>
-                <div className="flex items-center gap-2">
-                  <a
-                    href={`https://wa.me/${TARGET_WHATSAPP_RAW}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="border-b border-stone pb-0.5 text-cream hover:border-accent hover:text-accent transition-colors"
-                  >
-                    {TARGET_WHATSAPP_DISPLAY}
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => copyText(TARGET_WHATSAPP_DISPLAY, 'whatsapp')}
-                    aria-label="Copy WhatsApp number"
-                    title={copiedKey === 'whatsapp' ? 'Copied' : 'Copy WhatsApp number'}
-                    className="inline-flex h-6 w-6 shrink-0 items-center justify-center border border-stone/70 text-cream hover:border-accent hover:text-accent transition-colors cursor-pointer"
-                  >
-                    {copiedKey === 'whatsapp' ? (
-                      <Check className="h-3 w-3" strokeWidth={2} />
-                    ) : (
-                      <Copy className="h-3 w-3" strokeWidth={1.75} />
-                    )}
-                  </button>
-                </div>
-              </div>
-
               <div className="flex items-center justify-between gap-3">
                 <span className="text-stone uppercase tracking-[0.06em] shrink-0">
                   Email
@@ -332,21 +283,6 @@ export function InquiryFooter({
 
               <div className="flex items-center justify-between gap-4">
                 <span className="text-stone uppercase tracking-[0.06em] shrink-0">
-                  GitHub
-                </span>
-                <a
-                  href="https://github.com/studios-loom"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 border-b border-accent pb-0.5 text-cream hover:text-accent transition-colors"
-                >
-                  github.com/studios-loom
-                  <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
-                </a>
-              </div>
-
-              <div className="flex items-center justify-between gap-4">
-                <span className="text-stone uppercase tracking-[0.06em] shrink-0">
                   Base
                 </span>
                 <span className="text-right">Lucknow, India (IST)</span>
@@ -360,7 +296,7 @@ export function InquiryFooter({
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
-                  handleChannelSend('email');
+                  handleSendEmail();
                 }}
                 noValidate
                 className="space-y-5"
@@ -383,7 +319,7 @@ export function InquiryFooter({
                       onChange={(e) => {
                         setValues((v) => ({ ...v, name: e.target.value }));
                         if (errors.name) setErrors((err) => ({ ...err, name: undefined }));
-                        if (preparedChannel) setPreparedChannel(null);
+                        if (preparedEmail) setPreparedEmail(false);
                       }}
                       placeholder="Your name"
                       aria-invalid={Boolean(errors.name)}
@@ -413,7 +349,7 @@ export function InquiryFooter({
                       onChange={(e) => {
                         setValues((v) => ({ ...v, email: e.target.value }));
                         if (errors.email) setErrors((err) => ({ ...err, email: undefined }));
-                        if (preparedChannel) setPreparedChannel(null);
+                        if (preparedEmail) setPreparedEmail(false);
                       }}
                       placeholder="you@company.com"
                       aria-invalid={Boolean(errors.email)}
@@ -427,77 +363,50 @@ export function InquiryFooter({
                   </div>
                 </div>
 
-                {/* Scope Selector */}
-                <div ref={scopeContainerRef}>
-                  <label
-                    id="inquiry-scope-label"
-                    htmlFor="inquiry-scope"
-                    className="block font-mono text-[11px] uppercase tracking-[0.08em] text-cream mb-2"
-                  >
-                    Project Scope
-                  </label>
-                  <div className="relative">
-                    <button
-                      id="inquiry-scope"
-                      type="button"
-                      role="combobox"
-                      aria-haspopup="listbox"
-                      aria-expanded={scopeOpen}
-                      aria-labelledby="inquiry-scope-label"
-                      onClick={() => setScopeOpen((prev) => !prev)}
-                      className="flex w-full h-12 items-center justify-between gap-3 rounded-[1px] border border-stone bg-ink px-3.5 text-left text-[16px] text-cream focus:border-accent focus:outline-none cursor-pointer"
-                    >
-                      <span className="truncate">{selectedScopeLabel}</span>
-                      <ChevronDown
-                        className={`h-4 w-4 shrink-0 text-cream transition-transform duration-150 ${
-                          scopeOpen ? 'rotate-180' : ''
-                        }`}
-                        strokeWidth={1.75}
-                        aria-hidden="true"
-                      />
-                    </button>
-
-                    {scopeOpen && (
-                      <ul
-                        role="listbox"
-                        aria-labelledby="inquiry-scope-label"
-                        className="absolute left-0 right-0 top-[calc(100%+4px)] z-30 border border-stone bg-ink"
-                      >
-                        {SCOPE_OPTIONS.map((opt) => {
-                          const active = opt.value === values.scope;
-                          return (
-                            <li key={opt.value} role="option" aria-selected={active}>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setValues((v) => ({ ...v, scope: opt.value }));
-                                  onScopeChange?.(opt.value);
-                                  setPreparedChannel(null);
-                                  setScopeOpen(false);
-                                }}
-                                className={[
-                                  'flex w-full items-center justify-between px-3.5 py-3 text-left text-[16px] transition-colors cursor-pointer border-b border-stone/40 last:border-b-0',
-                                  active
-                                    ? 'bg-accent text-ink font-medium'
-                                    : 'bg-ink text-cream hover:bg-olive/50',
-                                ].join(' ')}
-                              >
-                                <span>{opt.label}</span>
-                                {active && (
-                                  <Check
-                                    className="h-4 w-4 shrink-0"
-                                    strokeWidth={2}
-                                    aria-hidden="true"
-                                  />
-                                )}
-                              </button>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    )}
+                {/* Project Scope Multi-Select Checkbox/Toggle Group */}
+                <fieldset>
+                  <legend className="block font-mono text-[11px] uppercase tracking-[0.08em] text-cream mb-2.5">
+                    Project Scope *
+                  </legend>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    {SCOPE_OPTIONS.map((scope) => {
+                      const isChecked = values.scopes.includes(scope);
+                      return (
+                        <button
+                          key={scope}
+                          type="button"
+                          role="checkbox"
+                          aria-checked={isChecked}
+                          onClick={() => toggleScope(scope)}
+                          className={[
+                            'flex min-h-[46px] items-center gap-2.5 rounded-[1px] border px-3.5 py-2.5 text-left font-mono text-[11.5px] leading-snug transition-colors cursor-pointer',
+                            isChecked
+                              ? 'border-accent bg-accent/15 text-cream font-semibold'
+                              : 'border-stone bg-ink text-cream hover:border-accent',
+                          ].join(' ')}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={[
+                              'inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[1px] border transition-colors',
+                              isChecked
+                                ? 'border-accent bg-accent text-ink'
+                                : 'border-stone bg-transparent',
+                            ].join(' ')}
+                          >
+                            {isChecked && <Check className="h-3 w-3" strokeWidth={2.5} />}
+                          </span>
+                          <span>{scope}</span>
+                        </button>
+                      );
+                    })}
                   </div>
-                </div>
+                  {errors.scopes && (
+                    <p className="mt-2 border-l-2 border-accent pl-2 font-mono text-[11.5px] text-cream">
+                      {errors.scopes}
+                    </p>
+                  )}
+                </fieldset>
 
                 {/* Brief Message */}
                 <div>
@@ -562,9 +471,9 @@ export function InquiryFooter({
                       if (errors.message) {
                         setErrors((err) => ({ ...err, message: undefined }));
                       }
-                      if (preparedChannel) setPreparedChannel(null);
+                      if (preparedEmail) setPreparedEmail(false);
                     }}
-                    placeholder="What are we building, when do you want to launch, and any links to share?"
+                    placeholder="What are we building and any links to share?"
                     aria-invalid={Boolean(errors.message)}
                     className="w-full rounded-[1px] border border-stone bg-ink p-3.5 text-[16px] leading-[1.5] text-cream placeholder:text-stone focus:border-accent focus:outline-none resize-y min-h-[116px]"
                   />
@@ -575,29 +484,19 @@ export function InquiryFooter({
                   )}
                 </div>
 
-                {/* Two side-by-side channel buttons (stacked full-width on mobile, min 48px height) */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                {/* Single Email action button */}
+                <div className="pt-1">
                   <button
-                    type="button"
-                    onClick={() => handleChannelSend('email')}
-                    className="studio-btn-inverted inline-flex min-h-[48px] h-12 w-full items-center justify-center gap-1.5 px-5 text-[0.9375rem] font-semibold tracking-[0.01em] cursor-pointer"
+                    type="submit"
+                    className="studio-btn-inverted inline-flex min-h-[48px] h-12 w-full sm:w-auto sm:min-w-[220px] items-center justify-center gap-1.5 px-7 text-[0.9375rem] font-semibold tracking-[0.01em] cursor-pointer"
                   >
                     <span>Send via Email</span>
-                    <ArrowUpRight className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleChannelSend('whatsapp')}
-                    className="inline-flex min-h-[48px] h-12 w-full items-center justify-center gap-1.5 rounded-[1px] border border-stone bg-ink px-5 text-[0.9375rem] font-semibold tracking-[0.01em] text-cream transition-colors hover:border-accent hover:bg-accent hover:text-ink cursor-pointer"
-                  >
-                    <span>Send via WhatsApp</span>
                     <ArrowUpRight className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
                   </button>
                 </div>
 
                 {/* Inline confirmation line + one-click Copy summary */}
-                {preparedChannel && (
+                {preparedEmail && (
                   <motion.div
                     initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -607,9 +506,7 @@ export function InquiryFooter({
                     className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border border-accent bg-ink px-4 py-3"
                   >
                     <p className="font-mono text-[11.5px] leading-snug text-cream">
-                      {preparedChannel === 'email'
-                        ? `Prepared your brief for Email (${TARGET_EMAIL}).`
-                        : `Prepared your brief for WhatsApp (${TARGET_WHATSAPP_DISPLAY}).`}
+                      Prepared your brief for Email ({TARGET_EMAIL}).
                     </p>
                     <button
                       type="button"
@@ -635,19 +532,10 @@ export function InquiryFooter({
           </div>
         </div>
 
-        {/* Bottom bar */}
+        {/* Bottom bar (no GitHub link) */}
         <div className="pt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 font-mono text-[11.5px] text-cream/80">
           <p>&copy; 2026 Loom Studios</p>
           <p>Lucknow, India &middot; Remote Worldwide</p>
-          <a
-            href="https://github.com/studios-loom"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 hover:text-accent transition-colors"
-          >
-            github.com/studios-loom
-            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
-          </a>
         </div>
       </div>
     </footer>

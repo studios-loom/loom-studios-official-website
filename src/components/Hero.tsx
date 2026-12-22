@@ -19,11 +19,7 @@ export function Hero() {
               transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
               className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[0.75rem] uppercase tracking-[0.08em] text-olive"
             >
-              <span>Independent Design &amp; Engineering</span>
-              <span className="text-stone" aria-hidden="true">
-                /
-              </span>
-              <span>Est. Lucknow, IN</span>
+              <span>DESIGN. ENGINEER. IMPLEMENT.</span>
             </motion.div>
 
             <motion.h1
@@ -43,8 +39,8 @@ export function Hero() {
               transition={{ duration: 0.4, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
               className="mt-6 max-w-[520px] text-[1.0625rem] sm:text-[1.1875rem] leading-[1.55] text-ink"
             >
-              We turn rough ideas into fast, custom websites, Android apps, and
-              SaaS MVPs. No templates, no agency bloat.
+              We turn rough ideas into custom websites and mobile apps with
+              suitable backend integration.
             </motion.p>
 
             {/* Action row */}
@@ -69,13 +65,13 @@ export function Hero() {
             </motion.div>
 
             {/* Subtle editorial ledger strip at bottom of pitch column */}
-            <div className="mt-10 lg:mt-14 grid grid-cols-3 border-t border-stone pt-4 gap-4 max-w-[520px]">
+            <div className="mt-10 lg:mt-14 grid grid-cols-2 border-t border-stone pt-4 gap-4 max-w-[420px]">
               <div>
                 <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.08em] text-olive">
                   Focus
                 </p>
                 <p className="mt-1 text-[0.875rem] font-medium text-ink">
-                  MVPs &amp; Web
+                  Web, Apps, Backend
                 </p>
               </div>
               <div className="border-l border-stone pl-4">
@@ -84,14 +80,6 @@ export function Hero() {
                 </p>
                 <p className="mt-1 text-[0.875rem] font-medium text-ink">
                   2&ndash;6 Weeks
-                </p>
-              </div>
-              <div className="border-l border-stone pl-4">
-                <p className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.08em] text-olive">
-                  Booking
-                </p>
-                <p className="mt-1 font-mono text-[0.8125rem] font-medium text-ink">
-                  Q1 2027
                 </p>
               </div>
             </div>

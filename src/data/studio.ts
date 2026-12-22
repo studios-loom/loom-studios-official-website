@@ -17,7 +17,7 @@ export interface DeliverableItem {
 }
 
 export interface TimelineSegment {
-  week: string;
+  phase: string;
   label: string;
   widthPercent: number;
   tone: 'ink' | 'accent' | 'stone';
@@ -28,12 +28,10 @@ export interface CapabilityTab {
   label: string;
   scopeOption: string;
   eyebrow: string;
-  timeline: string;
   headline: string;
   description: string;
   deliverables: DeliverableItem[];
   sprintPhases: TimelineSegment[];
-  bestFor: string;
 }
 
 export interface ProcessStep {
@@ -126,144 +124,70 @@ export const PROJECTS: ProjectItem[] = [
 
 export const CAPABILITIES: CapabilityTab[] = [
   {
-    id: 'mvp-build',
-    label: 'MVP Build',
-    scopeOption: 'MVP Build',
-    eyebrow: 'CAPABILITY 01 // END-TO-END',
-    timeline: '~4–6 weeks',
-    headline: 'From rough spec to a working product in production.',
+    id: 'web',
+    label: 'Web',
+    scopeOption: 'Web',
+    eyebrow: 'CAPABILITY 01 // WEB',
+    headline: 'Custom responsive websites and web apps built for speed.',
     description:
-      'For founders who need their first real version shipped cleanly: designed, engineered, wired to a database, and deployed on your own accounts.',
+      'From focused marketing pages to full interactive web applications, crafted cleanly around your content without bloated templates.',
     deliverables: [
-      {
-        text: 'Product flow mapping, wireframes, and sharp UI design system',
-        tag: 'FIGMA',
-      },
-      {
-        text: 'Responsive frontend (React, Vite or Next.js, TypeScript, Tailwind)',
-        tag: 'REACT / TS',
-      },
-      {
-        text: 'Backend API, database schema, authentication, and core business logic',
-        tag: 'API / DB',
-      },
-      {
-        text: 'Staging environment, cross-device QA, and live production deploy',
-        tag: 'QA / DEPLOY',
-      },
-      {
-        text: 'Full Git repository ownership and plainspoken handoff notes',
-        tag: 'GIT',
-      },
+      { text: 'Custom responsive websites and landing pages', tag: 'UI / UX' },
+      { text: 'Interactive web applications with React, Vite, and TypeScript', tag: 'FRONTEND' },
+      { text: 'Performance optimization and clean mobile layouts', tag: 'PERF' },
+      { text: 'Semantic HTML, SEO metadata, and accessibility checks', tag: 'SEO / A11Y' },
+      { text: 'Production deployment with full source code handoff', tag: 'DEPLOY' },
     ],
     sprintPhases: [
-      { week: 'WK 1', label: 'Spec & Flow', widthPercent: 20, tone: 'ink' },
-      { week: 'WK 2–3', label: 'UI + Build', widthPercent: 35, tone: 'accent' },
-      { week: 'WK 4–5', label: 'API + QA', widthPercent: 30, tone: 'stone' },
-      { week: 'WK 6', label: 'Deploy', widthPercent: 15, tone: 'ink' },
+      { phase: 'PHASE 01', label: 'Discovery', widthPercent: 20, tone: 'ink' },
+      { phase: 'PHASE 02', label: 'UI & Layout', widthPercent: 25, tone: 'accent' },
+      { phase: 'PHASE 03', label: 'Frontend Build', widthPercent: 35, tone: 'stone' },
+      { phase: 'PHASE 04', label: 'QA & Launch', widthPercent: 20, tone: 'ink' },
     ],
-    bestFor: 'Founders launching a SaaS MVP, booking tool, or internal web platform.',
   },
   {
-    id: 'design-frontend',
-    label: 'Design + Frontend',
-    scopeOption: 'Design + Frontend',
-    eyebrow: 'CAPABILITY 02 // INTERFACE',
-    timeline: '~2–4 weeks',
-    headline: 'Distinctive marketing sites and fast web app interfaces.',
+    id: 'mobile',
+    label: 'Mobile',
+    scopeOption: 'Mobile',
+    eyebrow: 'CAPABILITY 02 // MOBILE',
+    headline: 'Cross-platform and Android apps that feel sharp on real phones.',
     description:
-      'When your backend already exists, or you need a flagship website that actually explains what you build without looking like a cloned template.',
+      'Thoughtful mobile interfaces paired with dependable state management, offline resilience, and smooth backend connectivity.',
     deliverables: [
-      {
-        text: 'Custom art direction, typography pairing, and flat component library',
-        tag: 'ART DIR',
-      },
-      {
-        text: 'Responsive React + Vite + Tailwind CSS implementation',
-        tag: 'VITE / TW',
-      },
-      {
-        text: 'Restrained, purposeful motion and micro-interactions',
-        tag: 'MOTION',
-      },
-      {
-        text: 'Form validation, SEO metadata, semantic HTML, and accessibility checks',
-        tag: 'A11Y / SEO',
-      },
-      {
-        text: 'Performance pass and clean handoff ready for your team to extend',
-        tag: 'HANDOFF',
-      },
+      { text: 'Cross-platform and Android mobile app development', tag: 'ANDROID' },
+      { text: 'Clean native-feeling UI, navigation, and screen flows', tag: 'MOBILE UI' },
+      { text: 'Reliable state management and offline handling', tag: 'STATE' },
+      { text: 'REST/GraphQL API integration and authentication wiring', tag: 'API SYNC' },
+      { text: 'Device testing and Play Store / APK ready handoff', tag: 'APK / STORE' },
     ],
     sprintPhases: [
-      { week: 'DAY 1–3', label: 'Audit & Spec', widthPercent: 15, tone: 'ink' },
-      { week: 'WK 1–2', label: 'UI System', widthPercent: 35, tone: 'accent' },
-      { week: 'WK 2–3', label: 'React Build', widthPercent: 35, tone: 'stone' },
-      { week: 'WK 4', label: 'Polish & QA', widthPercent: 15, tone: 'ink' },
+      { phase: 'PHASE 01', label: 'App Flows', widthPercent: 20, tone: 'ink' },
+      { phase: 'PHASE 02', label: 'Screen Build', widthPercent: 30, tone: 'accent' },
+      { phase: 'PHASE 03', label: 'API Wiring', widthPercent: 30, tone: 'stone' },
+      { phase: 'PHASE 04', label: 'Device QA & APK', widthPercent: 20, tone: 'ink' },
     ],
-    bestFor: 'Product launches, studio sites, and SaaS teams upgrading their UI.',
   },
   {
-    id: 'white-label',
-    label: 'White-Label Partner',
-    scopeOption: 'White-Label Partner',
-    eyebrow: 'CAPABILITY 03 // EXECUTION',
-    timeline: 'Ongoing / Sprint',
-    headline: 'Reliable engineering behind your studio’s designs.',
+    id: 'backend-integration',
+    label: 'Backend Integration',
+    scopeOption: 'Backend Integration',
+    eyebrow: 'CAPABILITY 03 // SYSTEMS',
+    headline: 'Clean APIs, data architecture, and third-party wiring.',
     description:
-      'I plug directly into UI/UX studios and small agencies to turn finished Figma files into pixel-faithful, maintainable code under your name and timeline.',
+      'Practical backend engineering that connects your web and mobile interfaces to real databases, auth, payments, and cloud services.',
     deliverables: [
-      {
-        text: 'Direct Slack/Linear/GitHub integration with your project lead',
-        tag: 'SLACK / GIT',
-      },
-      {
-        text: 'Exact spacing, type scale, and responsive behavior from Figma',
-        tag: 'FIGMA 1:1',
-      },
-      {
-        text: 'Clean pull requests with strict TypeScript and zero build warnings',
-        tag: 'STRICT TS',
-      },
-      {
-        text: 'Edge-case handling for mobile viewports, empty states, and interactions',
-        tag: 'MOBILE QA',
-      },
-      {
-        text: 'No client poaching, clear fixed-sprint or retainer billing',
-        tag: 'RETAINER',
-      },
+      { text: 'REST and GraphQL API design and integration', tag: 'API' },
+      { text: 'Database schema modeling and secure authentication', tag: 'DB / AUTH' },
+      { text: 'Third-party wiring for payments, email, and file storage', tag: 'SERVICES' },
+      { text: 'Cloud deployment setup and core security basics', tag: 'CLOUD' },
+      { text: 'Clear endpoint documentation and repository handoff', tag: 'DOCS' },
     ],
     sprintPhases: [
-      { week: 'SYNC', label: 'Brief & Repo', widthPercent: 15, tone: 'ink' },
-      { week: 'SPRINT 1', label: 'Core Screens', widthPercent: 35, tone: 'accent' },
-      { week: 'SPRINT 2', label: 'Integrations', widthPercent: 30, tone: 'stone' },
-      { week: 'HANDOFF', label: 'PRs & QA', widthPercent: 20, tone: 'ink' },
+      { phase: 'PHASE 01', label: 'Data Modeling', widthPercent: 25, tone: 'ink' },
+      { phase: 'PHASE 02', label: 'API & Auth', widthPercent: 30, tone: 'accent' },
+      { phase: 'PHASE 03', label: 'Integrations', widthPercent: 25, tone: 'stone' },
+      { phase: 'PHASE 04', label: 'Deploy & Docs', widthPercent: 20, tone: 'ink' },
     ],
-    bestFor: 'Design studios and independent designers who want a dependable dev partner.',
-  },
-  {
-    id: 'android-apps',
-    label: 'Android Apps',
-    scopeOption: 'Android App Development',
-    eyebrow: 'CAPABILITY 04 // MOBILE',
-    timeline: '~4–6 weeks',
-    headline: 'Native Android apps built for speed and everyday reliability.',
-    description:
-      'Native Android app design, development, and deployment, from clean UI to reliable backend/API integration.',
-    deliverables: [
-      { text: 'Native Android UI/UX', tag: 'MATERIAL' },
-      { text: 'API, Auth & Cloud Integration', tag: 'API / AUTH' },
-      { text: 'Testing Across Screen Sizes', tag: 'DEVICE QA' },
-      { text: 'APK / Play Store Ready Handoff', tag: 'PLAY STORE' },
-    ],
-    sprintPhases: [
-      { week: 'WK 1', label: 'Flows & Spec', widthPercent: 20, tone: 'ink' },
-      { week: 'WK 2–3', label: 'Screens & Nav', widthPercent: 35, tone: 'accent' },
-      { week: 'WK 4–5', label: 'APIs & Auth', widthPercent: 30, tone: 'stone' },
-      { week: 'WK 6', label: 'APK & QA', widthPercent: 15, tone: 'ink' },
-    ],
-    bestFor: 'Founders and businesses launching a dedicated Android product or companion app.',
   },
 ];
 

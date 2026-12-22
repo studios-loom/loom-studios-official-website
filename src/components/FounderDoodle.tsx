@@ -105,7 +105,7 @@ export function FounderDoodle() {
             >
               <div className="comic-bubble comic-bubble-interactive relative px-3.5 py-2 sm:px-4 sm:py-2.5">
                 <p className="font-sans text-[0.9375rem] sm:text-[1.03rem] font-semibold text-ink leading-snug whitespace-nowrap">
-                  Hey, I&rsquo;m Rayyan.
+                  Hey, I am your assistant.
                 </p>
                 <svg
                   aria-hidden="true"

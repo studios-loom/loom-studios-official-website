@@ -131,41 +131,40 @@ export function Header() {
             LOOM STUDIOS
           </a>
 
-          {/* Center: Desktop nav with scroll-spy active indicator */}
-          <nav
-            aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-7 lg:gap-9"
-          >
-            {NAV_ITEMS.map((item) => {
-              const isActive = activeSection === item.id;
-              return (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => handleNavClick(item.id)}
-                  aria-current={isActive ? 'location' : undefined}
-                  className={[
-                    'relative inline-flex items-center pb-1 text-[0.9375rem] transition-colors',
-                    isActive
-                      ? 'text-ink font-semibold'
-                      : 'nav-link text-olive font-medium hover:text-ink',
-                  ].join(' ')}
-                >
-                  {item.label}
-                  {isActive && (
-                    <motion.span
-                      layoutId="activeNavIndicator"
-                      className="absolute left-0 right-0 bottom-0 h-[2px] bg-accent"
-                      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                    />
-                  )}
-                </a>
-              );
-            })}
-          </nav>
-
-          {/* Right: Desktop CTA */}
+          {/* Right: Desktop nav links + CTA with comfortable breathing room */}
           <div className="hidden md:flex items-center shrink-0">
+            <nav
+              aria-label="Primary navigation"
+              className="flex items-center gap-7 lg:gap-8 mr-8"
+            >
+              {NAV_ITEMS.map((item) => {
+                const isActive = activeSection === item.id;
+                return (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => handleNavClick(item.id)}
+                    aria-current={isActive ? 'location' : undefined}
+                    className={[
+                      'relative inline-flex items-center pb-1 text-[0.9375rem] transition-colors',
+                      isActive
+                        ? 'text-ink font-semibold'
+                        : 'nav-link text-olive font-medium hover:text-ink',
+                    ].join(' ')}
+                  >
+                    {item.label}
+                    {isActive && (
+                      <motion.span
+                        layoutId="activeNavIndicator"
+                        className="absolute left-0 right-0 bottom-0 h-[2px] bg-accent"
+                        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                      />
+                    )}
+                  </a>
+                );
+              })}
+            </nav>
+
             <a
               href="#inquire"
               onClick={() => handleNavClick(null)}

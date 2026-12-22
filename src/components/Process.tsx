@@ -23,7 +23,7 @@ export function Process() {
             Four straightforward steps
           </h2>
           <p className="font-mono text-[11px] uppercase tracking-[0.06em] text-olive shrink-0">
-            Direct with Rayyan &middot; Weekly demos
+            DIRECT WITH LOOM STUDIOS &middot; WEEKLY DEMOS
           </p>
         </div>
 

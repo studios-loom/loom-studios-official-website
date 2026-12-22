@@ -7,8 +7,18 @@ import { Capabilities } from './components/Capabilities';
 import { Process } from './components/Process';
 import { InquiryFooter } from './components/InquiryFooter';
 
+const SCOPE_ORDER = ['Web', 'Mobile', 'Backend Integration'];
+
 export function App() {
-  const [selectedScope, setSelectedScope] = useState<string>('MVP Build');
+  const [selectedScopes, setSelectedScopes] = useState<string[]>(['Web']);
+
+  const handleBookScope = (scopeOption: string) => {
+    setSelectedScopes((prev) => {
+      if (prev.includes(scopeOption)) return prev;
+      const merged = [...prev, scopeOption];
+      return SCOPE_ORDER.filter((opt) => merged.includes(opt));
+    });
+  };
 
   return (
     <MotionConfig reducedMotion="user">
@@ -17,12 +27,12 @@ export function App() {
         <main>
           <Hero />
           <NotebookPortfolio />
-          <Capabilities onSelectScope={setSelectedScope} />
+          <Capabilities onSelectScope={handleBookScope} />
           <Process />
         </main>
         <InquiryFooter
-          selectedScope={selectedScope}
-          onScopeChange={setSelectedScope}
+          selectedScopes={selectedScopes}
+          onScopesChange={setSelectedScopes}
         />
       </div>
     </MotionConfig>

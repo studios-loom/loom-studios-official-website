@@ -39,7 +39,7 @@ export function Capabilities({ onSelectScope }: CapabilitiesProps) {
     >
       <div className="mx-auto max-w-[1360px]">
         <div className="grid grid-cols-1 lg:grid-cols-12">
-          {/* Left Column (Sticky on desktop, header + terms + dynamic timeline bar) */}
+          {/* Left Column (Sticky on desktop, header + terms + dynamic phase bar) */}
           <div className="lg:col-span-5 lg:border-r border-stone bg-cream">
             <div className="lg:sticky lg:top-16 px-4 pt-8 pb-6 sm:px-6 lg:px-10 lg:py-16 border-b border-stone lg:border-b-0">
               <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-olive mb-2">
@@ -73,7 +73,7 @@ export function Capabilities({ onSelectScope }: CapabilitiesProps) {
                 ))}
               </div>
 
-              {/* Dynamic Mini Sprint Timeline Bar */}
+              {/* Dynamic Mini Sprint Cadence Bar (phase labels only, no timeframes) */}
               <div className="mt-7 border border-stone bg-paper p-4">
                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-3">
                   <motion.span
@@ -84,15 +84,6 @@ export function Capabilities({ onSelectScope }: CapabilitiesProps) {
                     className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-olive"
                   >
                     SPRINT CADENCE // {current.label.toUpperCase()}
-                  </motion.span>
-                  <motion.span
-                    key={`cadence-dur-${current.id}`}
-                    initial={{ opacity: 0, y: 3 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                    className="font-mono text-[10.5px] font-semibold text-ink shrink-0"
-                  >
-                    {current.timeline}
                   </motion.span>
                 </div>
 
@@ -105,7 +96,7 @@ export function Capabilities({ onSelectScope }: CapabilitiesProps) {
                   >
                     {current.sprintPhases.map((seg, idx) => (
                       <motion.div
-                        key={`${current.id}-${seg.week}-${idx}`}
+                        key={`${current.id}-${seg.phase}-${idx}`}
                         style={{
                           width: `${seg.widthPercent}%`,
                           transformOrigin: 'left center',
@@ -128,11 +119,11 @@ export function Capabilities({ onSelectScope }: CapabilitiesProps) {
                     ))}
                   </div>
 
-                  {/* Phase legend aligned under bar (2×2 on <640px, 4 cols on sm+) */}
+                  {/* Phase legend aligned under bar (2x2 on <640px, 4 cols on sm+) */}
                   <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-2">
                     {current.sprintPhases.map((seg, idx) => (
                       <motion.div
-                        key={`${current.id}-legend-${seg.week}-${idx}`}
+                        key={`${current.id}-legend-${seg.phase}-${idx}`}
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{
@@ -155,7 +146,7 @@ export function Capabilities({ onSelectScope }: CapabilitiesProps) {
                             aria-hidden="true"
                           />
                           <span className="font-mono text-[10px] font-semibold text-ink truncate">
-                            {seg.week}
+                            {seg.phase}
                           </span>
                         </div>
                         <p className="mt-0.5 font-sans text-[11.5px] leading-snug text-olive truncate">
@@ -171,11 +162,11 @@ export function Capabilities({ onSelectScope }: CapabilitiesProps) {
 
           {/* Right Interactive Tabbed Ledger */}
           <div className="lg:col-span-7 px-4 py-8 sm:px-6 sm:py-12 lg:px-12 lg:py-16">
-            {/* Flat Border-Tab Buttons (crisp 2×2 on mobile/tablet, 4×1 on wide desktop) */}
+            {/* Flat Border-Tab Buttons (3 tabs: stacked cleanly on mobile, 3-col on sm+) */}
             <div
               role="tablist"
               aria-label="Engagement options"
-              className="grid grid-cols-2 xl:grid-cols-4 border border-ink bg-paper"
+              className="grid grid-cols-1 sm:grid-cols-3 border border-ink bg-paper"
             >
               {CAPABILITIES.map((cap, idx) => {
                 const isSelected = cap.id === activeId;
@@ -189,12 +180,10 @@ export function Capabilities({ onSelectScope }: CapabilitiesProps) {
                     aria-controls={`panel-${cap.id}`}
                     onClick={() => setActiveId(cap.id)}
                     className={[
-                      'relative flex items-center justify-center px-3 py-3.5 text-center font-mono text-[11px] sm:text-[11.5px] uppercase tracking-[0.03em] leading-snug transition-colors cursor-pointer',
-                      idx < 2 ? 'border-b xl:border-b-0 border-ink' : 'border-b-0',
-                      idx % 2 === 0 ? 'border-r border-ink' : '',
+                      'relative flex items-center justify-center px-4 py-3.5 text-center font-mono text-[11.5px] uppercase tracking-[0.04em] leading-snug transition-colors cursor-pointer',
                       idx < CAPABILITIES.length - 1
-                        ? 'xl:border-r xl:border-ink'
-                        : 'xl:border-r-0',
+                        ? 'border-b sm:border-b-0 sm:border-r border-ink'
+                        : '',
                       isSelected
                         ? 'text-cream font-semibold'
                         : 'text-ink hover:bg-cream',
@@ -233,12 +222,9 @@ export function Capabilities({ onSelectScope }: CapabilitiesProps) {
                   exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone pb-4">
+                  <div className="border-b border-stone pb-4">
                     <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-olive">
                       {current.eyebrow}
-                    </span>
-                    <span className="inline-flex items-center border border-ink bg-accent px-2.5 py-1 font-mono text-[11px] font-semibold text-ink">
-                      {current.timeline}
                     </span>
                   </div>
 
@@ -274,14 +260,8 @@ export function Capabilities({ onSelectScope }: CapabilitiesProps) {
                     </ul>
                   </div>
 
-                  {/* Best for strip */}
-                  <div className="mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-t border-stone pt-5">
-                    <p className="text-[0.875rem] text-olive">
-                      <span className="font-mono uppercase tracking-[0.06em] text-ink font-semibold mr-2">
-                        Best for:
-                      </span>
-                      {current.bestFor}
-                    </p>
+                  {/* Book action */}
+                  <div className="mt-6 flex justify-end border-t border-stone pt-5">
                     <button
                       type="button"
                       onClick={handleBookScope}

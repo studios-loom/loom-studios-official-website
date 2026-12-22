@@ -225,3 +225,5 @@
     scroll-behavior: auto;
   }
 }
+
+/* Note: No Netlify badge markup or scripts exist in source; platform-injected Shadow DOM badges cannot be reliably removed via CSS alone. */
